@@ -15,7 +15,14 @@ Three.js r170 (vendored), WebGL2, plain ES modules, no build step.
 - The same code also runs inside Claude, where `window.claude` adds account saves.
 - **Before moving to another address**, ask players to open Players, Edit, Save a copy, and bring it in at the new one. Once a custom domain is on, GitHub sends the old address to it, so copies must be saved first. Change `HOME` in `who.js` and the `og:` addresses in `index.html` too.
 
+## Playing offline
+- `docs/sw.js` keeps every file on the player's device. **After any change in `docs/`, run `node tools/offline.mjs` and commit the new `sw.js` too.** Without it, people who have already played keep the old version.
+- An update downloads in the background and is used the next time the game starts. It doesn't touch saved players.
+- It covers only this game's folder, not other sites on the same address.
+
 ## Checks
+- `node tools/offline.mjs --check`: is `sw.js` up to date?
+- `node tools/game/offline.mjs`: offline start, updates, saved players
 - `node tools/game/saves.mjs`: players, merging, account saves
 - `node tools/game/move.mjs web` and `node tools/game/move.mjs claude`: copies, and the game in a subfolder
 - `node tools/game/who.mjs 390 780 fresh`: title to beach

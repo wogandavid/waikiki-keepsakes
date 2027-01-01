@@ -147,7 +147,7 @@ input[type=text]{width:100%;min-height:54px;font:600 20px/1.2 Mali,ui-rounded,sy
 /* settings */
 #panel{position:absolute;top:calc(76px + var(--t));right:calc(14px + var(--r));width:min(330px,calc(100vw - 28px));max-height:calc(100% - 96px - var(--t));overflow:auto;background:var(--paper);border-radius:22px;padding:18px 20px;display:grid;gap:12px}
 #panel label{display:grid;gap:4px;font-weight:600;font-size:16px}#panel select{background:#40302f14;padding:0 14px;font-weight:400;border-radius:14px;width:100%}
-input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--coral)}#panel #savedat{margin-top:-6px}#panel .btn{background:#40302f14;box-shadow:none}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--coral)}#panel #savedat,#panel #offline{margin-top:-6px}#offline:empty{display:none}#panel .btn{background:#40302f14;box-shadow:none}
 #panel small{font-size:14px;line-height:1.4;color:var(--soft)}
 #slow{position:absolute;left:50%;translate:-50% 0;top:calc(84px + var(--t));white-space:nowrap}
 .busy #acts,.busy #side,.photo #side,.under #side,.write #side,.photo #pawtag,.photo #toast,.photo #top,.photo #acts,.photo #say,.photo #veil:not(.on),.write #acts .round{display:none}
@@ -179,7 +179,7 @@ body.seated #stick{opacity:0;pointer-events:none}
   <button id="slow" class="btn" hidden>Running slowly? Lower the detail</button>
   <div id="panel" hidden>
     <button id="todo" class="btn">Things to do and controls</button>
-    <button id="players" class="btn">Players</button><small id="savedat"></small>
+    <button id="players" class="btn">Players</button><small id="savedat"></small><small id="offline"></small>
     <button id="sound" class="btn">Sound on</button>
     <label for="time">Time of day <span id="clock" style="font-weight:400"></span><input id="time" type="range" min="-180" max="24" step="1"></label>
     <label for="month">Month<select id="month"><option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option></select></label>
@@ -201,6 +201,7 @@ body.seated #stick{opacity:0;pointer-events:none}
 <div id="bag" hidden role="dialog" aria-modal="true" aria-label="Your bag"><div id="bagcard"><div id="baghead"></div><div id="bagitem" hidden><canvas id="turn" width="240" height="240" aria-label="Drag to turn it round"></canvas><img id="still2" alt="" hidden></div><div id="bagbody"></div></div></div>
 <div id="who" hidden role="dialog" aria-modal="true" aria-labelledby="whot"><div id="whocard"></div></div>
 <div id="intro"><div id="still"></div><h1>Waikīkī Keepsakes</h1><div class="card"><p id="blurb">An afternoon on the beach with Moon. Fill the scrapbook before the sun goes down. It will wait for you.</p><div id="load"><span id="status" role="status">Loading the beach</span><div id="track"><i id="bar"></i></div></div><button id="go" class="btn main" disabled hidden>Head to the beach</button></div></div>
+<script type="module" src="js/offline.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
