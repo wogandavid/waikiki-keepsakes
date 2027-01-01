@@ -1,0 +1,3 @@
+// node look.mjs name "query" [w h] ; many as name|query|w|h
+import {open,srv} from './shot.mjs';const SC='out/';
+await Promise.all(process.argv.slice(2).map(async a=>{const [n,q,w=900,h=620,js='']=a.split('|');const {b,p}=await open('index.html?test&q=low&warm=14&'+q,+w,+h);try{await p.waitForFunction('window.ok',null,{timeout:150000});const r=await p.evaluate(j=>{if(j)eval(j);return shot(3,.033)},js);console.log(n,JSON.stringify(r).slice(0,200));await p.screenshot({path:SC+n+'.png',timeout:90000})}catch(e){console.log(n,'fail',e.message.slice(0,200));await p.screenshot({path:SC+n+'.png'}).catch(()=>{})}await b.close()}));srv.close();

@@ -1,0 +1,37 @@
+// Floating signs with bobbing chevrons: here is something to do. They keep the same size on screen from any distance.
+import { THREE } from './gpu.js';
+import { ENC, shared } from './render.js';
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), CORAL = '#e2553f', PAPER = '#fff8e8', INK = '#40302f';
+const ICON = {
+  canoe: c => { c.beginPath(); c.moveTo(4, 46); c.quadraticCurveTo(50, 66, 96, 46); c.quadraticCurveTo(88, 76, 62, 76); c.lineTo(38, 76); c.quadraticCurveTo(12, 76, 4, 46); c.fill(); c.lineWidth = 8; c.beginPath(); c.moveTo(66, 12); c.lineTo(38, 92); c.stroke(); c.beginPath(); c.ellipse(36, 90, 7, 12, .33, 0, 7); c.fill(); },
+  shrimp: c => { c.lineWidth = 17; c.beginPath(); c.arc(50, 52, 27, -2.5, 1.75); c.stroke(); c.lineWidth = 7; c.beginPath(); c.moveTo(43, 80); c.lineTo(20, 92); c.moveTo(43, 80); c.lineTo(20, 74); c.moveTo(28, 34); c.lineTo(10, 14); c.moveTo(34, 28); c.lineTo(30, 6); c.stroke(); },
+  bag: c => { c.lineWidth = 9; c.beginPath(); c.roundRect(14, 36, 72, 54, 10); c.stroke(); c.beginPath(); c.moveTo(33, 50); c.lineTo(33, 32); c.arc(50, 30, 17, Math.PI, 0); c.lineTo(67, 50); c.stroke(); }, // drawn in a 100 x 100 box
+  sail: c => { c.beginPath(); c.moveTo(47, 8); c.lineTo(47, 68); c.lineTo(12, 68); c.closePath(); c.fill(); c.beginPath(); c.moveTo(55, 22); c.lineTo(55, 68); c.lineTo(86, 68); c.closePath(); c.fill(); c.beginPath(); c.moveTo(8, 76); c.lineTo(92, 76); c.quadraticCurveTo(82, 94, 66, 94); c.lineTo(32, 94); c.quadraticCurveTo(16, 94, 8, 76); c.fill(); },
+  mask: c => { c.lineWidth = 9; c.beginPath(); c.roundRect(9, 34, 66, 44, 18); c.stroke(); c.beginPath(); c.moveTo(34, 78); c.lineTo(42, 66); c.lineTo(50, 78); c.stroke(); c.beginPath(); c.moveTo(90, 8); c.lineTo(90, 72); c.quadraticCurveTo(90, 92, 70, 92); c.stroke(); },
+};
+function sheet(w, h, f) { const e = document.createElement('canvas'); e.width = w; e.height = h; const c = e.getContext('2d'); f(c); const t = new THREE.CanvasTexture(e); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+const H = 150; // pill height in the texture, with its margin
+function pill(text, icon) { const m = document.createElement('canvas').getContext('2d'); m.font = '600 66px Mali, sans-serif'; const tw = m.measureText(text).width, ic = icon ? 96 : 0, w = Math.ceil(tw + ic + 96); const t = sheet(w, H, c => { c.fillStyle = INK + '40'; c.beginPath(); c.roundRect(8, 16, w - 16, H - 24, 60); c.fill(); c.fillStyle = PAPER; c.strokeStyle = CORAL; c.lineWidth = 8; c.beginPath(); c.roundRect(10, 8, w - 20, H - 26, 60); c.fill(); c.stroke(); if (icon) { c.save(); c.translate(42, 31); c.scale(.78, .78); c.fillStyle = c.strokeStyle = CORAL; c.lineJoin = c.lineCap = 'round'; ICON[icon](c); c.restore(); } c.fillStyle = INK; c.font = m.font; c.textBaseline = 'middle'; c.fillText(text, 48 + ic, 73); }); return { t, k: w / H }; }
+const chevron = () => sheet(192, 128, c => { c.lineJoin = c.lineCap = 'round'; for (const [col, w] of [[PAPER, 58], [CORAL, 36]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(36, 36); c.lineTo(96, 88); c.lineTo(156, 36); c.stroke(); } });
+
+export class Marks {
+  constructor(S) {
+    this.S = S; this.v = new THREE.Vector3(); this.up = new THREE.Vector3(); this.list = []; this.geo = new THREE.PlaneGeometry(1, 1); this.ch = chevron();
+    const B = S.cruise, W = S.world, R = S.stand, book = S.play.book, me = S.play, up = (x, z) => W.floor(x, z) ?? S.site.bed(x, z), deck = (x, y, z) => { const [a, b] = B.at(x, z); return [a, B.h(x, y, z), b]; };
+    this.add('Sunset sail', 'sail', () => { const [x, z] = S.places.cat; return [x, up(x, z) + 2.5, z]; }, () => !B.aboard && B.phase === 'dock' && !book.finished('sail'));
+    const shop = [R.front[0], up(...R.front) + 2.95, R.front[1]]; this.add('Snorkeling', 'mask', () => shop, () => !me.away && !book.finished('turtle') && (!S.hero.gear || book.ready('turtle')));
+    const sf = S.shop.at(0, .6); this.add('Hibiscus Mart', 'bag', () => [sf[0], 8.35, sf[1]], () => !me.away && !S.shop.inside && !book.finished('shop'));
+    this.add('Outrigger canoe', 'canoe', () => { const [x, z] = S.places.canoe; return [x, up(x, z) + 2.5, z]; }, () => !me.away && !book.finished('canoe'));
+    const cf = S.cafe.at(0, .6); this.add('Garlic shrimp', 'shrimp', () => [cf[0], 8.4, cf[1]], () => !me.away && !S.cafe.inside && !book.finished('shrimp'));
+    this.add('Turtles', 'mask', () => [R.buoy.position.x, R.buoy.position.y + 2.05, R.buoy.position.z], () => !me.away && S.hero.gear && !book.ready('turtle'));
+    this.add('Raise the sail', null, () => deck(-.22, 3.75, 1.02), () => B.aboard && B.out && B.phase !== 'in' && B.phase !== 'moored' && B.up < .02 && !me.auto);
+    this.add('Lie on the net', null, () => deck(0, 2.35, 4.1), () => B.sailing && B.up >= .99 && B.lie < 0 && !book.has('net'));
+  }
+  add(text, icon, at, on) { const p = pill(text, icon), g = new THREE.Group(), q = (t, w, h, o) => { const m = new THREE.Mesh(this.geo, new THREE.ShaderMaterial({ uniforms: { uT_: { value: t }, uA: { value: 0 }, uEnc: shared.uEnc, uFrameN: shared.uFrameN, uMirror: shared.uMirror }, transparent: true, depthWrite: false, depthTest: false, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: ENC + 'uniform sampler2D uT_; uniform float uA; varying vec2 vU; void main(){ vec4 c=texture2D(uT_,vU); if(c.a*uA<.01)discard; gl_FragColor=vec4(enc(c.rgb*1.02),c.a*uA); }' })); m.scale.set(w, h, 1); m.renderOrder = 6 + o; m.layers.set(2); m.frustumCulled = false; g.add(m); return m; }; const m = { g, at, on, a: 0, c1: q(this.ch, .84, .56, 0), c2: q(this.ch, .84, .56, 1), pill: q(p.t, p.k, 1, 2) }; g.visible = false; this.S.scene.add(g); this.list.push(m); }
+  update(dt, t) {
+    const { S } = this, me = S.play, c = S.cam, hide = me.title || me.photo || me.dive || me.busy?.front; if ((this.n = (this.n ?? 0) + 1) % 15 === 1) this.keep = ['goal', 'bookbtn', 'gear', ...(me.sayT > 0 ? ['say'] : [])].map(k => document.getElementById(k)?.getBoundingClientRect()).filter(r => r?.width); for (const m of this.list) {
+      const want = !hide && m.on() ? 1 : 0; m.a += (want - m.a) * Math.min(1, dt * 7); if (m.a < .02) { m.g.visible = false; continue; } m.g.visible = true; const [x, y, z] = m.at(), d = Math.hypot(x - c.position.x, y - c.position.y, z - c.position.z), s = clamp(d * (c.aspect < 1 ? .054 : .060), .27, 40) * (.6 + .4 * m.a), bob = Math.sin(t * 3.2); m.g.position.set(x, y + Math.min(8, Math.max(0, d - 6) * .066), z); { // never behind the buttons or the hint text: slide down the screen instead
+        const v = this.v.copy(m.g.position).addScaledVector(this.up.set(0, 1, 0), s * 2.1).project(c), px = 2 * Math.tan(c.fov * Math.PI / 360) * d / innerHeight, top = (.5 - v.y * .5) * innerHeight, mid = (.5 + v.x * .5) * innerWidth, half = m.pill.scale.x * s / px / 2; let low = 0; for (const r of this.keep) if (mid + half > r.left - 4 && mid - half < r.right + 4) low = Math.max(low, r.bottom + 6); const need = v.z < 1 && top < low ? low - top : 0; m.off = (m.off ?? need) + (need - (m.off ?? need)) * Math.min(1, dt * 6); m.g.position.y -= m.off * px; } m.g.quaternion.copy(c.quaternion); m.g.scale.setScalar(s);
+      const k = t * 1.15 % 1; m.c1.position.y = .30 - .10 * bob; m.c2.position.y = .66 - .10 * Math.sin(t * 3.2 - .7); m.pill.position.y = 1.52 - .07 * Math.sin(t * 3.2 - 1.4); for (const q of [m.c1, m.c2, m.pill]) q.material.uniforms.uA.value = m.a; }
+  }
+}

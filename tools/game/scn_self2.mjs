@@ -1,0 +1,4 @@
+export default async({p,shot,ev})=>{
+ await ev(async()=>{S.hero.gear=true;S.p.x=52;S.p.z=70;S.play.lookUnder();await new Promise(r=>setTimeout(r,900));await run(1.5);S.play.dp.y=-1.5;S.play.openCam();S.play.flip();await run(1)});
+ console.log(await ev(async()=>{const o=[];await run(25,()=>{const T=S.reef.turtles.slice().sort((a,b)=>Math.hypot(a.p.x-S.p.x,a.p.z-S.p.z)-Math.hypot(b.p.x-S.p.x,b.p.z-S.p.z))[0];const c=S.cam.position,a=Math.atan2(-(T.p.x-c.x),-(T.p.z-c.z))-S.cam.rotation.y+.36,w=Math.atan2(Math.sin(a),Math.cos(a));S.play.look(-Math.max(-14,Math.min(14,w*60)),0,.0046);const h=S.play.judge();if(h.hit.length&&o.length<40){const q=S.reef.turtles.map(t=>{const s=S.play.seen(t.p.x,t.p.y,t.p.z);return s&&[+s.x.toFixed(2),+s.y.toFixed(2),+s.d.toFixed(1),+(s.s*t.size).toFixed(2),S.reef.clear(t.p.x,t.p.y,t.p.z)]});o.push(JSON.stringify(q))}return o.length>3});return o.join('\n')||document.getElementById('spot').textContent}));
+ await shot('turtle');}

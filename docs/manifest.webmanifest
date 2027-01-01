@@ -1,0 +1,31 @@
+{
+  "name": "Waikīkī Keepsakes",
+  "short_name": "Keepsakes",
+  "description": "A cozy beach game in your browser. Hunt for shells with Moon the dog, snorkel with turtles, paddle an outrigger and sail at sunset.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#8fd3e0",
+  "theme_color": "#8fd3e0",
+  "icons": [
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

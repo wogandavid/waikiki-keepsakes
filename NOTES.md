@@ -1,0 +1,23 @@
+# Working on Waikīkī Keepsakes
+
+Three.js r170 (vendored), WebGL2, plain ES modules, no build step.
+
+- `docs/`: the game. GitHub Pages serves this folder from `main`, so a change there goes live by itself a minute or two later.
+- `tools/`: scripts that made the data files. `tools/game/` has the Playwright scenarios and `tools/pages/` their test pages. Run everything from the top folder; pictures go to `out/`. The data scripts also need downloaded source files that are not here.
+
+## Where things are
+- `js/main.js` start-up and loop; `js/play.js` controls, camera, goals; `js/site.js` map positions
+- Activities: `finds.js` beachcombing, `reef.js` snorkeling, `cruise.js` catamaran, `shop.js` Hibiscus Mart, `canoe.js` outrigger, `cafe.js` garlic shrimp
+- `js/book.js` scrapbook; `js/bag.js` bag; `js/saves.js` and `js/who.js` players and saving; `js/move.js` copies of a player
+
+## Saving
+- Progress stays in the player's browser (IndexedDB `waikiki`, and localStorage keys starting `waikiki.`). Every site on the same address shares that storage, so other games there need names of their own. Don't rename these: existing players would lose their progress.
+- The same code also runs inside Claude, where `window.claude` adds account saves.
+- **Before moving to another address**, ask players to open Players, Edit, Save a copy, and bring it in at the new one. Once a custom domain is on, GitHub sends the old address to it, so copies must be saved first. Change `HOME` in `who.js` and the `og:` addresses in `index.html` too.
+
+## Checks
+- `node tools/game/saves.mjs`: players, merging, account saves
+- `node tools/game/move.mjs web` and `node tools/game/move.mjs claude`: copies, and the game in a subfolder
+- `node tools/game/who.mjs 390 780 fresh`: title to beach
+
+Not tested: a real iPhone, and saving to a real Claude account.

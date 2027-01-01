@@ -1,0 +1,2 @@
+// node thumb2.mjs k k k : icons for goods and new keepsakes
+import {open,srv} from './shot.mjs';import fs from 'fs';const {b,p}=await open('test_thumb.html',192,192);await p.waitForFunction('window.ok');for(const k of process.argv.slice(2)){const d=await p.evaluate(k=>snap(k),k);fs.writeFileSync('docs/img/'+k+'.png',Buffer.from(d.split(',')[1],'base64'));fs.writeFileSync('out/t_'+k+'.png',Buffer.from(d.split(',')[1],'base64'));}await b.close();srv.close();

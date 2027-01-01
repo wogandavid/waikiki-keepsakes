@@ -1,0 +1,1 @@
+import {open,srv} from './shot.mjs';const SC='out/';for(const n of [99]){const {b,p}=await open('test_crowd.html?n='+n,1300,760);await p.waitForFunction('window.ok',null,{timeout:50000}).catch(()=>console.log('no'));await p.screenshot({path:SC+'c'+n+'.png'});await b.close()}srv.close();

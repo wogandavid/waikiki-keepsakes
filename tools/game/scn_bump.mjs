@@ -1,0 +1,7 @@
+export default async({p,shot,ev})=>{
+ const go=(poses,run)=>ev(async([poses,run])=>{const I=S.world.beach.P.items,q=I.filter(q=>q.solid&&!q.hits&&poses.includes(q.pose)&&q.x>-60&&q.x<120).sort((a,b)=>Math.abs(a.x-20)-Math.abs(b.x-20)).find(q=>{for(const a of [0,.6,-.6,1.2,-1.2,2,-2,3]){const h=q.ry+a,x=q.x+Math.sin(h)*3.4,z=q.z+Math.cos(h)*3.4;let ok=true;for(let d=3.4;d>1.2;d-=.2)if(!S.play.ok(q.x+Math.sin(h)*d,q.z+Math.cos(h)*d))ok=false;if(ok){S.p.x=x;S.p.z=z;S.dog.x=q.x+Math.sin(h+.35)*3.2;S.dog.z=q.z+Math.cos(h+.35)*3.2;return true}}});if(!q)return 'none';window.Q=q;S.finds=[];S.play.finds.length=0;S.scent=null;S.play.cool=99;S.play.dist=3.8;await run_(.3);S.p.yaw=Math.atan2(S.p.x-q.x,S.p.z-q.z);S.p.pitch=-.2;inp.run=run;inp.y=1;const r=await run_(4,()=>{S.p.yaw=Math.atan2(S.p.x-q.x,S.p.z-q.z);return !!q.re});inp.y=0;inp.run=false;S.p.yaw+=.45;return q.pose+' '+r+' '+S.hero.state+' gap '+S.world.beach.P.gap(q,S.p.x,S.p.z).toFixed(2)},[poses,run]);
+ await ev(()=>{window.run_=window.run});
+ console.log(await go(['prone','elbows','supine'],false));await ev(()=>run(.3));await shot('gasp');await ev(()=>run(1.1));await shot('line');await ev(()=>run(2.0));await shot('moon');
+ console.log(await ev(async()=>{await run(5);return [!!Q.re,S.react.on.length,S.react.bubs.length,S.pose,S.play.busy].join()}));
+ console.log(await go(['chair','lean','knees'],true));await ev(()=>run(.7));await shot('sprawl');await ev(()=>run(1.4));await shot('sorry');
+}

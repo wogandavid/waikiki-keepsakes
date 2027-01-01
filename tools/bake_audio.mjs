@@ -1,0 +1,1 @@
+import {open,srv} from './shot.mjs';import fs from 'fs';const {b,p}=await open('bake_audio.html',200,200);await p.waitForFunction('window.ok');fs.writeFileSync(process.env.SC+'/surf.pcm',Buffer.from(await p.evaluate(()=>bake()),'base64'));await b.close();srv.close();

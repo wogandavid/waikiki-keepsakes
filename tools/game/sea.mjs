@@ -1,0 +1,3 @@
+// puts her on the boat, already under sail, at a waypoint
+export const aboard=(ev,wp,mins,x,z,ry)=>ev(async([wp,mins,x,z,ry])=>{const B=S.cruise,P=S.p;B.aboard=true;S.held=true;B.phase='sail';B.wp=wp;B.x=x;B.z=z;B.ry=ry;B.up=B.hoist=1;B.v=4;B.y=-.6;S.clock.mins=mins;B.pose();const a=B.at(-.9,2.3),d=B.at(.7,2.6);P.x=a[0];P.z=a[1];P.face=ry;P.yaw=ry+Math.PI;S.dog.x=d[0];S.dog.z=d[1];S.dog.trail=[];S.dog.goal=null;S.play.cy=2;S.play.book.d.done.hoist=1;await run(7)},[wp,mins,x,z,ry]);
+export const deck=(ev,x,z,yaw,pitch=-.1)=>ev(async([x,z,yaw,pitch])=>{const a=S.cruise.at(x,z);S.p.x=a[0];S.p.z=a[1];S.p.yaw=S.cruise.ry+Math.PI+yaw;S.p.face=S.p.yaw+Math.PI;S.p.pitch=pitch;S.play.lookT=0;await run(.3)},[x,z,yaw,pitch]);

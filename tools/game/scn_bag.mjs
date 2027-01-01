@@ -1,0 +1,7 @@
+export default async({p,shot,ev})=>{
+ await ev(async()=>{const d=S.play.book.d;d.finds={cowrie:3,glass:1,plumeria:2};d.goods={kitten:1,onigiri:2,clip:1,treat:1};d.keep={honu:1,bracelet:1};S.p.x=5;S.p.z=S.world.ezs(5)+6;await run(1);document.getElementById('bagbtn').click()});await shot('bag');
+ const tap=async(s,ms=300)=>{await ev(s=>document.querySelector(s).click(),s);await p.waitForTimeout(ms)};
+ await tap('[data-item=kitten]');await shot('kitten');await tap('[data-b=back]');await tap('[data-item=cowrie]');await shot('cowrie');await tap('[data-b=back]');await tap('[data-item=clip]');await tap('[data-b=use]');await tap('[data-b=back]');await tap('[data-item=onigiri]');await tap('[data-b=use]');await ev(async()=>run(1.35));await shot('bite');await ev(async()=>run(2.9));await shot('eaten, wearing the clip');
+ await ev(async()=>{await run(1.5);S.bag.open('buy')});await shot('shop');await tap('[data-item=surfmoon]');await shot('too dear');await tap('[data-b=trade]');await shot('trade');await tap('[data-item=cowrie]');await tap('[data-b=sellall]');await shot('traded');await tap('[data-b=back]');await tap('[data-b=buy]');await tap('[data-item=surfmoon]');await tap('[data-b=pay]');await shot('bought');console.log(await ev(()=>JSON.stringify([S.play.book.d.coins,S.play.book.d.goods,S.play.book.d.finds,S.play.book.kinds])));
+ await ev(async()=>{S.bag.close();await run(2);S.play.call();await run(4);S.bag.open('bag','treat');document.querySelector('[data-b=use]').click();await run(2.2)});await shot('treat');
+}

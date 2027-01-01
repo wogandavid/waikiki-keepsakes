@@ -1,0 +1,6 @@
+// candidate pictures for the loading screen: node still.mjs name mins x eye lookaz
+import {open,srv} from './shot.mjs';const SC='out/';const [,,name,m,x,mode]=process.argv;
+const {b,p}=await open(`index.html?test&q=medium&warm=12&m=${m}`,1200,1200,{deviceScaleFactor:1.5});await p.waitForFunction('window.ok',null,{timeout:100000});
+await p.evaluate(async([x,mode])=>{const sh=S.site.shoreZ(x);S.p.x=x;S.p.z=sh-1.6;const dir=mode=='dh'?1.12:-1.05;S.p.face=dir;S.p.yaw=dir+Math.PI;S.p.pitch=-.05;S.play.title=false;S.dog.x=x+Math.sin(dir)*1.4+.2;S.dog.z=S.p.z+Math.cos(dir)*1.4-1.1;S.dog.trail=[];
+ for(let i=0;i<14;i++){inp.y=.6;shot(1,.05)}inp.y=0;const s=Math.sin(dir),c=Math.cos(dir),D=8.2,o=1.15;S.fly=[S.p.x-s*D+c*o,S.p.y+1.8,S.p.z-c*D-s*o];S.p.pitch=-.175;S.dog.x=S.p.x+s*.5+c*.95;S.dog.z=S.p.z+c*.5-s*.95;inp.y=.6;for(const q of S.world.beach.P.items){const dx=q.x-S.fly[0],dz=q.z-S.fly[2],l=dx*s+dz*c,w=dx*c-dz*s;if(l>-2&&l<60&&Math.abs(w)<l*.30+1.5)q.x+=400}shot(3,.05);S.p.yaw=dir+Math.PI;shot(2,.033);},[+x,mode]);
+const d=await p.evaluate(()=>document.getElementById('view').toDataURL('image/png'));(await import('fs')).writeFileSync(SC+`s_${name}.png`,Buffer.from(d.split(',')[1],'base64'));await b.close();srv.close();
