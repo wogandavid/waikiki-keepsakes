@@ -83,7 +83,7 @@ const FILES = {
  "js/move.js": "8c752a13fe8f30965cd5",
  "js/offline.js": "2c816900c38a4a07eb79",
  "js/outfits.js": "60aa4eab0acd3083a3be",
- "js/pal.js": "3b7db2ced6ff91129ad7",
+ "js/pal.js": "bea653e7dc6159459392",
  "js/palms.js": "2f997e2931746f94ebe3",
  "js/play.js": "49695ca7d695c64f015e",
  "js/post.js": "4dbf7b5227f9da6e69c6",

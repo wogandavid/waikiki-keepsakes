@@ -16,7 +16,7 @@ const LINES = {
 };
 export class Pal extends Hero {
   constructor(S, data) {
-    super({ p: { x: 0, z: 0, v: { x: 0, y: 0 } }, scene: S.scene, light: S.light }, data, PAL); Object.assign(this, { G: S, p: this.S.p, name: 'David', high: 1.9, mode: 'wait', spot: 'cat', with: false, path: null, crumbs: [], side: -1, said: {}, quiet: 0, chat: 30, look2: 0, stuck: 0, l: null, hail: 0, seatK: 0, t: 0, solid: true });
+    super({ p: { x: 0, z: 0, v: { x: 0, y: 0 } }, scene: S.scene, light: S.light }, data, PAL); Object.assign(this, { G: S, p: this.S.p, name: 'David', high: 1.9, mode: 'wait', spot: 'cat', with: false, path: null, crumbs: [], side: -1, said: {}, quiet: 0, chat: 30, look2: 0, stuck: 0, l: null, hail: 0, seatK: 0, t: 0, solid: true, eve: false });
     const W = S.world, bl = W.blocked; W.blocked = (x, z, f) => bl(x, z, f) || !this.me && this.solid && !S.cruise.aboard && Math.hypot(x - this.p.x, z - this.p.z) < .42 && Math.hypot(S.p.x - this.p.x, S.p.z - this.p.z) > .40; this.home('cat');
   }
   get d() { return Math.hypot(this.G.p.x - this.p.x, this.G.p.z - this.p.z); }
@@ -101,7 +101,7 @@ export class Pal extends Hero {
     this.t = t; const { G, p } = this, B = G.cruise, K = G.canoe, E = G.evening, P = G.p, play = G.play, x0 = p.x, z0 = p.z; if (dt <= 0) { super.update(dt, t); return; } this.rx = this.rz = 0; this.glance = null; let pose = null;
     if (this.l) { [p.x, p.z] = B.at(this.l[0], this.l[1]); this.face = wrap(B.ry + this.l[2]); } const s0 = this.state;
     // the evening starts behind a curtain, so he can simply be there
-    if (E.on !== this.eve) { if (E.on && this.eve != null) { this.with = true; this.mode = 'with'; this.seatK = 0; this.crumbs = []; const q = G.dog.near(P.x - 1.3, P.z + .3) ?? [P.x, P.z]; this.put(...q, P.face); this.rest = q; } this.eve = E.on; }
+    if (E.on !== this.eve) { if (E.on) { this.with = true; this.mode = 'with'; this.seatK = 0; this.crumbs = []; const q = G.dog.near(P.x - 1.3, P.z + .3) ?? [P.x, P.z]; this.put(...q, P.face); this.rest = q; } this.eve = E.on; }
     if (B.aboard) this.boat(dt);
     else if (this.mode === 'sail') { this.l = null; if (this.was) { this.mode = 'with'; this.with = true; this.crumbs = []; } else { this.mode = 'wait'; this.spot = 'cat'; this.hail = 2; } }
     else if (K.aboard) { if (this.mode !== 'row' && (this.with || this.mode === 'wait' && this.spot === 'canoe')) { this.was = this.with; this.mode = 'row'; this.seatK = 0; this.path = null; K.crew[1].off = true; this.in_ = t; } if (this.mode === 'row') { const q = K.crew[1]; p.x = q.x; p.z = q.z; this.y = q.y; this.rx = q.rx; this.rz = q.rz; this.face = q.ry; this.v = 0; this.row = [K.ph, K.flip, K.k, K.up]; pose = 'row'; if (K.phase === 'ride') this.once('wave', 'w' + this.in_); else if (K.pad && K.n > 3) this.once('row', 'r' + this.in_); } }
