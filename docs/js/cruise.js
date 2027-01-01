@@ -73,8 +73,8 @@ export class Cruise {
     switch (this.phase) {
       case 'dock': afloat = false; { const H = this.host, a = Math.atan2(P.x - H.x, P.z - H.z), d = Math.hypot(P.x - H.x, P.z - H.z); if (d < 7) H.ry += wrap(a - H.ry) * Math.min(1, dt * 3); if (d < 4 && !(this.asked > t)) { this.asked = t + 240; H.pose = 'talk'; play.say(book.has('hoist') ? '“Going out again? There’s always room.”' : '“Sunset sail? Hop aboard, and bring Moon.”', 6); } else if (d > 9) H.pose = 'akimbo'; } break;
       case 'moored': afloat = false; break;
-      case 'board': afloat = false; { const busy = this.dogStep(dt); if (this.on && !busy) { go('reverse'); play.say('And we’re off.', 4); S.sound.burst('splash'); } } if (C.mins < 12) C.mins = Math.min(26, C.mins + dt * 6); break;
-      case 'off': afloat = false; { const busy = this.dogStep(dt); if (this.on && !busy) this.home(); } break;
+      case 'board': afloat = false; { const busy = this.dogStep(dt); if (this.on && !busy && !S.pal?.boarding) { go('reverse'); play.say('And we’re off.', 4); S.sound.burst('splash'); } } if (C.mins < 12) C.mins = Math.min(26, C.mins + dt * 6); break;
+      case 'off': afloat = false; { const busy = this.dogStep(dt); if (this.on && !busy && !S.pal?.boarding) this.home(); } break;
       case 'reverse': want = -2.4; if (S.site.dist(this.x, this.z) > 36) go('swing'); break;
       case 'swing': want = -.5; turn = .34; if (Math.abs(wrap(Math.atan2(ROUTE[0][0] - this.x, ROUTE[0][1] - this.z) - this.ry)) < .35) { go('sail'); this.wp = 0; if (this.up < 1) play.say('Time to raise the sail. Tap the red button.', 7); } break;
       case 'sail': { want = 1.7 + 2.7 * this.hoist; const q = ROUTE[this.wp], dx = q[0] - this.x, dz = q[1] - this.z; if (Math.hypot(dx, dz) < 32) this.wp = this.wp + 1 >= ROUTE.length ? 2 : this.wp + 1; turn = clamp(wrap(Math.atan2(dx, dz) - this.ry) * .5, -.085, .085); break; }

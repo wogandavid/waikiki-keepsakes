@@ -13,6 +13,7 @@ import { cascades, library, shared, ENC } from './render.js';
 import { lib } from './mat.js';
 import { Dog, loadDog } from './dog.js';
 import { Hero } from './hero.js';
+import { Pal } from './pal.js';
 import { Book } from './book.js';
 import { Play } from './play.js';
 import { Reef, loadTurtle } from './reef.js';
@@ -62,7 +63,7 @@ async function boot() {
   S.scene = new THREE.Scene(); S.cam = new THREE.PerspectiveCamera(62, 1, .2, 60000); S.cam.layers.enable(1); S.cam.layers.enable(2); S.cam.rotation.order = 'YXZ';
   S.bg = background(S.sky, S.cam); S.scene.add(S.bg, S.ground.mesh);
   const L = S.light; L.castShadow = true; L.intensity = 1; S.scene.add(L, L.target); S.sound = new Sound(); S.sound.load(); await step('Unpacking the paintbox', .38); await library(r, T.tex);
-  await step('Building the Moana and the seafront', .42); S.world = await buildWorld(S, T); S.dog = new Dog(S, await loadDog()); S.hero = new Hero(S, await (await fetch('data/hero.json')).json()); S.play = new Play(S, P, C, inp, keys); await step('Planting the reef', .46); S.stand = new Stand(S); S.shop = new Shop(S); S.cafe = new Cafe(S); S.reef = new Reef(S, await loadTurtle()); S.cruise = new Cruise(S, S.play); S.canoe = new Canoe(S, S.play); S.react = new React(S); S.evening = new Evening(S); S.weather = new Weather(S); await document.fonts.load('600 66px Mali', 'Sail').catch(() => {}); S.marks = new Marks(S); S.play.join();
+  await step('Building the Moana and the seafront', .42); S.world = await buildWorld(S, T); S.dog = new Dog(S, await loadDog()); S.hero = new Hero(S, await (await fetch('data/hero.json')).json()); S.play = new Play(S, P, C, inp, keys); await step('Planting the reef', .46); S.stand = new Stand(S); S.shop = new Shop(S); S.cafe = new Cafe(S); S.reef = new Reef(S, await loadTurtle()); S.cruise = new Cruise(S, S.play); S.canoe = new Canoe(S, S.play); S.react = new React(S); S.evening = new Evening(S); S.pal = new Pal(S, await (await fetch('data/pal.json')).json()); S.weather = new Weather(S); await document.fonts.load('600 66px Mali', 'Sail').catch(() => {}); S.marks = new Marks(S); S.play.join();
   S.scene.add(spray(S.ground, tier === 'low' ? 1500 : 5000)); S.post = new Post(r, T); S.probe = new Probe(r, S.water); 
   resize(); addEventListener('resize', resize);
   setTime(true);

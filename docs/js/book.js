@@ -25,7 +25,8 @@ export const PAGES = [
     { id: 'net', text: 'Lie on the net at the bow', hint: 'Walk forward past the mast, step onto the net and lie down.' },
     { id: 'ph_dh', photo: true, text: 'Diamond Head from the water', short: 'Snap Diamond Head', hint: 'It’s ahead of the boat on the way out. Mind the sail.' },
     { id: 'ph_moon', photo: true, text: 'Moon at the bow', hint: 'Once the sail is up, Moon goes to feel the wind.' },
-    { id: 'ph_sun', photo: true, text: 'The sun touching the sea', hint: 'The boat turns west for it. The sun will wait for you.' } ] },
+    { id: 'ph_sun', photo: true, text: 'The sun touching the sea', hint: 'The boat turns west for it. The sun will wait for you.' },
+    { id: 'ph_pal', photo: true, extra: true, text: 'A selfie with David', hint: 'David waits by the boat and comes along. Open the camera on deck and tap Selfie.' } ] },
   { id: 'shop', title: 'Hibiscus Mart', short: 'Hibiscus Mart', place: 'shop', sub: 'Snacks, souvenirs and a sea breeze. They take shells.', keep: 'pin', keepHint: 'The shopkeeper has something for regulars. Say hello once this page is full.', tasks: [
     { id: 'trade', text: 'Trade a find for sand dollars', short: 'Trade a find at the counter', hint: 'Bring shells or sea glass to the counter. The shop pays in sand dollars.' },
     { id: 'snack', text: 'Buy something to eat', hint: 'Musubi, onigiri, shave ice. Eat it from your bag whenever you like.' },

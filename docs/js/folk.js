@@ -28,7 +28,7 @@ export class Rig {
 }
 
 // geometry of a list of baked parts; `zone` maps a part to a surface kind the shader knows
-export const ZONE = { skin: 0, hair: 1, top: 2, sole: 3, shoe: 4, lens: 5, frame: 6, bag: 7, flap: 7, strap: 7, shorts: 8, bottom: 8, hat: 9 };
+export const ZONE = { skin: 0, hair: 1, top: 2, sole: 3, shoe: 4, lens: 5, frame: 6, bag: 7, flap: 7, strap: 7, shorts: 8, bottom: 8, hat: 9, kick: 6, lace: 6, sock: 6, string: 6, shade: 7 };
 export function partGeo(parts, col) { const P = [], N = [], C = [], B = [], W = [], K = [], I = []; for (const d of parts) { const b = P.length / 3, p = bin(d.p, Uint16Array), n = bin(d.nn, Int8Array), bi = bin(d.b, Uint8Array), w = bin(d.w, Uint8Array), c = col(d.z), z = ZONE[d.z] ?? 0; for (let i = 0; i < d.n; i++) { for (let k = 0; k < 3; k++) { P.push(p[i * 3 + k] / 65535 * d.s + d.lo[k]); N.push(n[i * 3 + k] / 127); C.push(c[k]); } for (let k = 0; k < 4; k++) { B.push(bi[i * 4 + k]); W.push(w[i * 4 + k] / 255); } K.push(z); } for (const k of bin(d.i, Uint16Array)) I.push(b + k); }
   const g = new THREE.BufferGeometry(), A = (k, a, s) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); A('position', P, 3); A('normal', N, 3); A('color', C, 3); A('bi', B, 4); A('bw', W, 4); A('zn', K, 1); g.setIndex(I); return g; }
 
@@ -100,3 +100,5 @@ export class Body {
   pose(o) { const r = this.rig.solve(o); [11, 12, 13, 14, 15, 16].forEach((b, i) => this.lg[i].copy(r.p[b])); return r; }
 }
 export const HERO = { col: { skin: '#f3c5a2', hair: '#33201d', top: '#cc8583', shoe: '#fbf8f3', sole: '#e9e4db', shorts: '#2f4a78', bag: '#f3d3cf', flap: '#e6bdba', strap: '#eec6c2', frame: '#d9b98a', lens: '#9a5a52' }, base: ['head', 'skin', 'tee', 'hair', 'strands', 'bun'], sets: { shades: ['lens', 'frame'], shoes: ['shoes', 'soles'], bag: ['bag', 'flap', 'clasp', 'strap'], feet: ['feet'], shorts: ['shorts'] }, outfits: { day: ['shoes', 'bag', 'skirt', 'shades'], sand: ['feet', 'bag', 'skirt', 'shades'], sandm: ['feet', 'bag', 'skirt'], swim: ['feet', 'shorts', 'shades'], snorkel: ['feet', 'shorts'], daym: ['shoes', 'bag', 'skirt'] }, skirt: '#3f5f8c', face: {} };
+// David, who waits at the catamaran
+export const PAL = { col: { skin: '#ecba95', hair: '#2b1e1b', top: '#c9c5bd', string: '#efece4', shorts: '#4a4c55', sock: '#26272c', kick: '#2a2b31', lace: '#50525b', sole: '#f6f3ec', frame: '#1d1b1e', shade: '#2b272b' }, base: ['head', 'skin', 'top', 'string', 'shorts', 'hair', 'lens', 'frame'], sets: { shoes: ['sock', 'kick', 'sole', 'lace'], feet: ['feet'] }, outfits: { day: ['shoes'], bare: ['feet'] }, face: { lashes: 0, brow: '#241815', lip: '#b8665a', blush: 'rgba(226,120,96,.16)' } };

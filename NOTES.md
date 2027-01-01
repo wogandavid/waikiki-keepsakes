@@ -31,3 +31,9 @@ Three.js r170 (vendored), WebGL2, plain ES modules, no build step.
 - `node tools/game/who.mjs 390 780 fresh`: title to beach
 
 Not tested: a real iPhone, and saving to a real Claude account.
+
+## David
+- `docs/js/pal.js`: a second character on the player's skeleton and poses (`Pal extends Hero`, look `PAL` in `folk.js`). Body: `tools/game/pal_bake.py` -> `docs/data/pal.json` (needs scipy, scikit-image, bpy).
+- He waits at the catamaran, the canoe or the cafe bench, whichever you're walking toward (`WAIT`), and only changes place out of sight or far off. "Ask David along" sets `with`, and then he follows, takes seat 3 in the canoe, sits at the cafe, dances, and lies down for the stars. He always comes on the sail.
+- `ph_pal` (a selfie with David) is an `extra`, so finished pages stay finished. Nothing about him is saved.
+- Check: `PART=a..f node tools/game/play.mjs pal 390 780 'm=140'`.
