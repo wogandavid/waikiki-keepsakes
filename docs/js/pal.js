@@ -62,6 +62,7 @@ export class Pal extends Hero {
     const { G, p } = this, P = G.p, H = G.hero, D = G.dog, W = G.world, play = G.play, wet = H.swim || H.deep > .45 || play.dive, C = this.crumbs, L = C[C.length - 1]; if (!wet && !G.shop.inside && (!L || Math.hypot(P.x - L[0], P.z - L[1]) > .5)) { C.push([P.x, P.z]); if (C.length > 120) C.shift(); }
     const pv = Math.hypot(P.v.x, P.v.y), d = this.d; let x, z, rest = null;
     if (play.photo?.self && !wet && !play.seated && d < 9) { const s = Math.sin(P.face), c = Math.cos(P.face); x = P.x + c * .52 - s * .46; z = P.z - s * .52 - c * .46; if (Math.hypot(x - p.x, z - p.z) < .12 || this.pic) { this.pic = 1; this.v = 0; p.x = ease(p.x, x, dt, 8); p.z = ease(p.z, z, dt, 8); this.face = wrap(this.face + wrap(P.face - this.face) * Math.min(1, dt * 7)); this.set('shot'); return; } this.step(x, z, 2.4, dt, true); return; } this.pic = 0;
+    if (G.hike.narrow) { this.rest = this.via = null; this.trail(dt, pv); this.talk(d); return; }
     if (wet) { if (!this.shore || Math.abs(this.shore[0] - P.x) > 7) { const X = P.x + 1.7; this.shore = D.spot(X, G.site.shoreZ(X) - 2.2) ?? [p.x, p.z]; if (!this.dry) { this.dry = 1; if (d < 25) this.say('swim'); } } [x, z] = this.shore; rest = [P.x, P.z]; if (d > 22 && !this.seen(p.x, p.z) && !this.seen(x, z)) this.put(x, z); }
     else if (G.shop.inside) { [x, z] = C[Math.max(0, C.length - 3)] ?? [p.x, p.z]; rest = [P.x, P.z]; }
     else { if (this.dry) { this.dry = 0; this.shore = null; if (d < 12) this.say('back'); } const f = pv > .3 ? Math.atan2(P.v.x, P.v.y) : P.face, s = Math.sin(f), c = Math.cos(f); { const l = (D.x - P.x) * c - (D.z - P.z) * s; if (Math.abs(l) > .5 && pv > .3 && Math.sign(l) === this.side && (this.flipT = (this.flipT ?? 0) + dt) > 2) { this.side *= -1; this.flipT = 0; } } const a = pv > .3 ? .95 : 1.05, b = .25 + .10 * Math.max(0, pv - 1.8); if (pv > .3 || !this.rest || Math.hypot(this.rest[0] - P.x, this.rest[1] - P.z) > 2.6) { const q = D.near(P.x + c * this.side * a + s * b, P.z - s * this.side * a + c * b); this.rest = q; } [x, z] = this.rest ?? [p.x, p.z]; rest = [P.x, P.z];
@@ -70,7 +71,13 @@ export class Pal extends Hero {
     const going = this.v > .1; if (D1 > (going ? .12 : .42)) { const [X, Z] = this.via ?? [x, z], x0 = p.x, z0 = p.z; this.step(X, Z, clamp(pv * .95 + D1 * 1.1, .6, Math.max(4, pv * 1.25)), dt, false, pv * 1.25); this.stuck = Math.hypot(p.x - x0, p.z - z0) < .2 * dt ? this.stuck + dt : Math.max(0, this.stuck - dt * .5); } else { this.stuck = 0; if (rest && pv < .3) this.turnTo(...rest, dt, 4); else this.v = ease(this.v, pv < .3 ? 0 : pv, dt, 6); }
     // left behind: catch up while nobody is looking
     if ((d > 16 || this.stuck > 1.5 && d > 2.2) && !wet) { for (let i = C.length - 1; i >= 0; i--) { const r = Math.hypot(C[i][0] - P.x, C[i][1] - P.z); if (r < 2.2) continue; if (r > 14) break; if (!this.seen(...C[i]) && (d > 16 || !this.seen(p.x, p.z))) { this.put(...C[i]); break; } } if (d > 60) { const c = D.near(P.x + 1, P.z + .5); if (c) this.put(...c); } }
-    if (this.t > this.chat && this.t > this.quiet && d < 4 && !play.busy && !play.photo && !wet) { this.chat = this.t + 60 + R() * 50; this.say(G.hike.on ? 'trail' : 'walk'); }
+    if (!wet) this.talk(d);
+  }
+  talk(d) { const { play, hike } = this.G; if (this.t > this.chat && this.t > this.quiet && d < 4 && !play.busy && !play.photo) { this.chat = this.t + 60 + R() * 50; this.say(hike.on ? 'trail' : 'walk'); } }
+  // on the crater trail there is only room for two: he keeps to the other side of the path, and if you want his side he drops back and changes over behind you
+  trail(dt, pv) {
+    const { G, p } = this, H = G.hike, P = G.p, [s, l] = H.off(p.x, p.z), w = H.room(H.s), a = H.dir, lag = (s - H.s) * a, over = l * H.side < .3, L = over && lag > -.75 ? clamp(l, -w, w) : H.side * w, to = H.s + a * (over ? -1.1 : .7); if (this.d > 12) { this.put(...H.spot(H.s - a * 2.5, H.side * w)); return; }
+    const [x, z] = H.spot(s + clamp(to - s, -1.6, 1.6), L), D1 = Math.hypot(x - p.x, z - p.z); this.stuck = 0; if (D1 > (this.v > .1 ? .1 : over ? .2 : .42)) { const v = clamp(pv > .3 ? pv + (to - s) * a * 1.6 : D1 * 1.4, .5, 8); this.step(x, z, v, dt, true, pv > .3 ? v : 0); } else if (pv < .3) this.turnTo(P.x, P.z, dt, 4); else this.v = ease(this.v, pv, dt, 6);
   }
   // ------------------------------------------------------------ waiting where the next thing is
   wait(dt) {
@@ -99,7 +106,7 @@ export class Pal extends Hero {
   }
   // ------------------------------------------------------------ each frame, after the player and Moon
   update(dt, t) {
-    this.t = t; const { G, p } = this, B = G.cruise, K = G.canoe, E = G.evening, P = G.p, play = G.play, x0 = p.x, z0 = p.z; if (dt <= 0) { super.update(dt, t); return; } this.rx = this.rz = 0; this.glance = null; let pose = null;
+    this.t = t; const { G, p } = this, B = G.cruise, K = G.canoe, E = G.evening, P = G.p, play = G.play, x0 = p.x, z0 = p.z; if (dt <= 0) { super.update(dt, t); return; } if (this.mode !== 'wait') this.solid = false; /* only in the way while he stands waiting */ this.rx = this.rz = 0; this.glance = null; let pose = null;
     if (this.l) { [p.x, p.z] = B.at(this.l[0], this.l[1]); this.face = wrap(B.ry + this.l[2]); } const s0 = this.state;
     // the evening starts behind a curtain, so he can simply be there
     const out = G.hike.on ? 2 : E.on ? 1 : 0; if (out !== this.eve) { if (out || this.eve === 2) { this.with = true; this.mode = 'with'; this.seatK = 0; this.crumbs = []; const q = G.dog.near(P.x - 1.3, P.z + .3) ?? [P.x, P.z]; this.put(...q, P.face); this.rest = q; } this.eve = out; }
@@ -121,6 +128,8 @@ export class Pal extends Hero {
     if (this.state === 'move') { const a = this.ph, v = this.v; this.ph = (this.ph + v * dt / (2 * this.stride)) % 1; if (this.ph < a) this.print(1); else if (a < .5 && this.ph >= .5) this.print(-1); }
     { const bare = on && !this.path || this.mode === 'row' ? 'bare' : 'day'; if (this.b.outfit !== bare) this.b.wear(bare); } const near = this.d < 7 && !play.dive; this.look = near && this.state !== 'lie' && this.state !== 'gaze' ? play.photo ? G.cam.position : this.d > .9 || play.seated ? V(P.x, G.hero.y + (G.hero.state === 'crouch' ? .9 : 1.45), P.z) : null : null; if (play.photo && near) this.smile = Math.max(this.smile, .2);
     super.update(dt, t); const c = G.cam.position, D = Math.hypot(c.x - p.x, c.z - p.z); this.b.group.visible = this.d < 140 && !(D < .62 && Math.abs(c.y - this.y - 1) < 1.1) && !play.title;
+    { // between the camera and you he turns see-through
+      const X = P.x - c.x, Z = P.z - c.z, L = Math.hypot(X, Z) || 1, f = ((p.x - c.x) * X + (p.z - c.z) * Z) / L, l = Math.abs((p.x - c.x) * Z - (p.z - c.z) * X) / L, hide = !play.photo && !play.title && !play.busy && f > 0 && f < L - .12 && l < .2 + .36 * f / L; this.b.thin.value = ease(this.b.thin.value, hide ? .8 : 0, dt, 9); }
   }
   print(side) { const { G, p } = this; if (G.world.floor(p.x, p.z) !== null || this.d > 30) return; const a = this.face, r = this.stride * .5, x = p.x + Math.cos(a) * .085 * side + Math.sin(a) * r, z = p.z - Math.sin(a) * .085 * side + Math.cos(a) * r; G.sand.foot(x, z, a, .034, side, 1.34); }
   // a kneel for the camera, one hand up

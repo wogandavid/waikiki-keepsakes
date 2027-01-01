@@ -53,3 +53,4 @@ Not tested: a real iPhone, and saving to a real Claude account.
 - `hike.rel` is minutes after sunrise. It follows how far up the trail you are, stops just short, and `sunrise()` carries it over. The clock is worked out from it.
 - Ways in: the menu, the list, scrapbook page 9, and the sign by the Moana's steps. Dogs are not allowed on the real trail, so a ranger makes Moon an assistant ranger.
 - Test: `PART=a|b|c|d node tools/game/play.mjs hike 390 780 m=140`, and `hold` for players from before the page existed. `hview` looks at it from the air.
+- On the trail David and Moon keep to one side of the path (`hike.lane`, `pal.trail`): the other side from the player, changing over behind her when she wants theirs. David is only solid while he stands waiting, and turns see-through (`Body.thin`) whenever he is between the camera and the player. `scn_clear.mjs` walks the trail weaving from side to side and counts anything in the way.
