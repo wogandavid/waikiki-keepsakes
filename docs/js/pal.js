@@ -10,13 +10,14 @@ const WAIT = { // where he waits when nobody has asked him along
   cafe: { at: S => S.cafe.at(...BENCH), sit: 1, hi: ['Over here! I saved you a seat.', 'Beat you here. Hungry?'] },
 };
 const LINES = {
+  echo: ['Ha! Do it again.', 'I think it likes you.'], stairs: ['How many was that?', 'Who counted these?'], out: ['Oh good. More stairs.'], top: ['We made it!'], trail: ['Moon’s not even breathing hard.', 'Is it coffee time yet?', 'You can see the whole crater from here.', 'I’ve got snacks at the top. Maybe.'],
   come: ['Sure, let’s go.', 'I thought you’d never ask.', 'Lead the way.'], stay: ['Okay. I’ll be around.', 'See you in a bit.'], five: ['Yes!', 'Nice one.', 'Up top!'],
   up: ['She’s moving!', 'Look at that sail.'], sail: ['Look, Diamond Head.', 'This is the life.', 'Moon loves the wind.', 'Best seat on the island.'], sun: ['Here it comes. Watch the water.'], net: ['Okay, this was a good idea.'],
   row: ['My arms! Keep going!', 'Are we in time? I think we’re in time.'], wave: ['Whoooa!'], cook: ['I can smell the garlic from here.'], eat: ['Save me one?', 'That good, huh?'], hula: ['I have two left feet.', 'Wait, which way?'], gaze: ['So many of them.'], swim: ['I’ll stay dry. Go on!'], back: ['How was the water?'], walk: ['Nice day for it.', 'Want to sail later?', 'I could go for some shrimp.', 'Moon’s got a plan, I think.'],
 };
 export class Pal extends Hero {
   constructor(S, data) {
-    super({ p: { x: 0, z: 0, v: { x: 0, y: 0 } }, scene: S.scene, light: S.light }, data, PAL); Object.assign(this, { G: S, p: this.S.p, name: 'David', high: 1.9, mode: 'wait', spot: 'cat', with: false, path: null, crumbs: [], side: -1, said: {}, quiet: 0, chat: 30, look2: 0, stuck: 0, l: null, hail: 0, seatK: 0, t: 0, solid: true, eve: false });
+    super({ p: { x: 0, z: 0, v: { x: 0, y: 0 } }, scene: S.scene, light: S.light }, data, PAL); Object.assign(this, { G: S, p: this.S.p, name: 'David', high: 1.9, mode: 'wait', spot: 'cat', with: false, path: null, crumbs: [], side: -1, said: {}, quiet: 0, chat: 30, look2: 0, stuck: 0, l: null, hail: 0, seatK: 0, t: 0, solid: true, eve: 0 });
     const W = S.world, bl = W.blocked; W.blocked = (x, z, f) => bl(x, z, f) || !this.me && this.solid && !S.cruise.aboard && Math.hypot(x - this.p.x, z - this.p.z) < .42 && Math.hypot(S.p.x - this.p.x, S.p.z - this.p.z) > .40; this.home('cat');
   }
   get d() { return Math.hypot(this.G.p.x - this.p.x, this.G.p.z - this.p.z); }
@@ -37,7 +38,7 @@ export class Pal extends Hero {
   // ------------------------------------------------------------ what the buttons offer next to him
   acts(a) {
     const { G } = this, P = G.p; if (a.length > 1 || G.hero.swim || this.path || this.d > 1.9 || this.mode !== 'with' && this.mode !== 'wait') return; const to = Math.atan2(this.p.x - P.x, this.p.z - P.z), facing = Math.abs(wrap(to - P.face)) < .6;
-    if (!this.with) { if (!(this.spot === 'cafe' && G.cafe.st !== 'none')) a.push(['Ask David along', () => this.come(), true]); } else if (facing && G.play.stillT > .25 && this.d < 1.75) { a.push(['High five', () => this.five()]); if (a.length < 2) a.push(['See you later', () => this.stay()]); }
+    if (G.hike.on) { if (facing && G.play.stillT > .25 && this.d < 1.75) a.push(['High five', () => this.five()]); } else if (!this.with) { if (!(this.spot === 'cafe' && G.cafe.st !== 'none')) a.push(['Ask David along', () => this.come(), true]); } else if (facing && G.play.stillT > .25 && this.d < 1.75) { a.push(['High five', () => this.five()]); if (a.length < 2) a.push(['See you later', () => this.stay()]); }
   }
   five() {
     const { G } = this, P = G.p, H = G.hero, play = G.play, c = Math.atan2(this.p.x - P.x, this.p.z - P.z); P.v.set(0, 0); this.mode = 'five'; this.path = null;
@@ -69,7 +70,7 @@ export class Pal extends Hero {
     const going = this.v > .1; if (D1 > (going ? .12 : .42)) { const [X, Z] = this.via ?? [x, z], x0 = p.x, z0 = p.z; this.step(X, Z, clamp(pv * .95 + D1 * 1.1, .6, Math.max(4, pv * 1.25)), dt, false, pv * 1.25); this.stuck = Math.hypot(p.x - x0, p.z - z0) < .2 * dt ? this.stuck + dt : Math.max(0, this.stuck - dt * .5); } else { this.stuck = 0; if (rest && pv < .3) this.turnTo(...rest, dt, 4); else this.v = ease(this.v, pv < .3 ? 0 : pv, dt, 6); }
     // left behind: catch up while nobody is looking
     if ((d > 16 || this.stuck > 1.5 && d > 2.2) && !wet) { for (let i = C.length - 1; i >= 0; i--) { const r = Math.hypot(C[i][0] - P.x, C[i][1] - P.z); if (r < 2.2) continue; if (r > 14) break; if (!this.seen(...C[i]) && (d > 16 || !this.seen(p.x, p.z))) { this.put(...C[i]); break; } } if (d > 60) { const c = D.near(P.x + 1, P.z + .5); if (c) this.put(...c); } }
-    if (this.t > this.chat && this.t > this.quiet && d < 4 && !play.busy && !play.photo && !wet) { this.chat = this.t + 60 + R() * 50; this.say('walk'); }
+    if (this.t > this.chat && this.t > this.quiet && d < 4 && !play.busy && !play.photo && !wet) { this.chat = this.t + 60 + R() * 50; this.say(G.hike.on ? 'trail' : 'walk'); }
   }
   // ------------------------------------------------------------ waiting where the next thing is
   wait(dt) {
@@ -101,7 +102,7 @@ export class Pal extends Hero {
     this.t = t; const { G, p } = this, B = G.cruise, K = G.canoe, E = G.evening, P = G.p, play = G.play, x0 = p.x, z0 = p.z; if (dt <= 0) { super.update(dt, t); return; } this.rx = this.rz = 0; this.glance = null; let pose = null;
     if (this.l) { [p.x, p.z] = B.at(this.l[0], this.l[1]); this.face = wrap(B.ry + this.l[2]); } const s0 = this.state;
     // the evening starts behind a curtain, so he can simply be there
-    if (E.on !== this.eve) { if (E.on) { this.with = true; this.mode = 'with'; this.seatK = 0; this.crumbs = []; const q = G.dog.near(P.x - 1.3, P.z + .3) ?? [P.x, P.z]; this.put(...q, P.face); this.rest = q; } this.eve = E.on; }
+    const out = G.hike.on ? 2 : E.on ? 1 : 0; if (out !== this.eve) { if (out || this.eve === 2) { this.with = true; this.mode = 'with'; this.seatK = 0; this.crumbs = []; const q = G.dog.near(P.x - 1.3, P.z + .3) ?? [P.x, P.z]; this.put(...q, P.face); this.rest = q; } this.eve = out; }
     if (B.aboard) this.boat(dt);
     else if (this.mode === 'sail') { this.l = null; if (this.was) { this.mode = 'with'; this.with = true; this.crumbs = []; } else { this.mode = 'wait'; this.spot = 'cat'; this.hail = 2; } }
     else if (K.aboard) { if (this.mode !== 'row' && (this.with || this.mode === 'wait' && this.spot === 'canoe')) { this.was = this.with; this.mode = 'row'; this.seatK = 0; this.path = null; K.crew[1].off = true; this.in_ = t; } if (this.mode === 'row') { const q = K.crew[1]; p.x = q.x; p.z = q.z; this.y = q.y; this.rx = q.rx; this.rz = q.rz; this.face = q.ry; this.v = 0; this.row = [K.ph, K.flip, K.k, K.up]; pose = 'row'; if (K.phase === 'ride') this.once('wave', 'w' + this.in_); else if (K.pad && K.n > 3) this.once('row', 'r' + this.in_); } }

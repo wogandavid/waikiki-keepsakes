@@ -8,6 +8,7 @@ const ICON = {
   bag: c => { c.lineWidth = 9; c.beginPath(); c.roundRect(14, 36, 72, 54, 10); c.stroke(); c.beginPath(); c.moveTo(33, 50); c.lineTo(33, 32); c.arc(50, 30, 17, Math.PI, 0); c.lineTo(67, 50); c.stroke(); }, // drawn in a 100 x 100 box
   sail: c => { c.beginPath(); c.moveTo(47, 8); c.lineTo(47, 68); c.lineTo(12, 68); c.closePath(); c.fill(); c.beginPath(); c.moveTo(55, 22); c.lineTo(55, 68); c.lineTo(86, 68); c.closePath(); c.fill(); c.beginPath(); c.moveTo(8, 76); c.lineTo(92, 76); c.quadraticCurveTo(82, 94, 66, 94); c.lineTo(32, 94); c.quadraticCurveTo(16, 94, 8, 76); c.fill(); },
   uke: c => { c.beginPath(); c.arc(32, 68, 21, 0, 7); c.arc(50, 50, 15, 0, 7); c.fill(); c.lineWidth = 9; c.beginPath(); c.moveTo(50, 50); c.lineTo(84, 16); c.stroke(); c.lineWidth = 6; c.beginPath(); c.moveTo(74, 10); c.lineTo(90, 26); c.stroke(); },
+  peak: c => { c.beginPath(); c.moveTo(4, 84); c.lineTo(26, 40); c.lineTo(40, 52); c.lineTo(66, 22); c.lineTo(96, 84); c.closePath(); c.fill(); },
   mask: c => { c.lineWidth = 9; c.beginPath(); c.roundRect(9, 34, 66, 44, 18); c.stroke(); c.beginPath(); c.moveTo(34, 78); c.lineTo(42, 66); c.lineTo(50, 78); c.stroke(); c.beginPath(); c.moveTo(90, 8); c.lineTo(90, 72); c.quadraticCurveTo(90, 92, 70, 92); c.stroke(); },
 };
 function sheet(w, h, f) { const e = document.createElement('canvas'); e.width = w; e.height = h; const c = e.getContext('2d'); f(c); const t = new THREE.CanvasTexture(e); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
@@ -19,13 +20,15 @@ export class Marks {
   constructor(S) {
     this.S = S; this.v = new THREE.Vector3(); this.up = new THREE.Vector3(); this.list = []; this.geo = new THREE.PlaneGeometry(1, 1); this.ch = chevron();
     const B = S.cruise, W = S.world, R = S.stand, book = S.play.book, me = S.play, up = (x, z) => W.floor(x, z) ?? S.site.bed(x, z), deck = (x, y, z) => { const [a, b] = B.at(x, z); return [a, B.h(x, y, z), b]; };
-    this.add('Sunset sail', 'sail', () => { const [x, z] = S.places.cat; return [x, up(x, z) + 2.5, z]; }, () => !S.evening.on && !B.aboard && B.phase === 'dock' && !book.finished('sail'));
+    this.add('Sunset sail', 'sail', () => { const [x, z] = S.places.cat; return [x, up(x, z) + 2.5, z]; }, () => !S.evening.on && !me.away && B.phase === 'dock' && !book.finished('sail'));
     const shop = [R.front[0], up(...R.front) + 2.95, R.front[1]]; this.add('Snorkeling', 'mask', () => shop, () => !S.evening.on && !me.away && !book.finished('turtle') && (!S.hero.gear || book.ready('turtle')));
     const sf = S.shop.at(0, .6); this.add('Hibiscus Mart', 'bag', () => [sf[0], 8.35, sf[1]], () => !me.away && !S.shop.inside && !book.finished('shop'));
     this.add('Outrigger canoe', 'canoe', () => { const [x, z] = S.places.canoe; return [x, up(x, z) + 2.5, z]; }, () => !S.evening.on && !me.away && !book.finished('canoe'));
     const cf = S.cafe.at(0, .6); this.add('Garlic shrimp', 'shrimp', () => [cf[0], 8.4, cf[1]], () => !me.away && !S.cafe.inside && !book.finished('shrimp'));
     this.add('Turtles', 'mask', () => [R.buoy.position.x, R.buoy.position.y + 2.05, R.buoy.position.z], () => !me.away && S.hero.gear && !book.ready('turtle'));
     this.add('Evening at the Moana', 'uke', () => [29, 6.1, -16], () => !me.away && !S.evening.on && !book.finished('evening') && book.must('evening').length && Math.hypot(S.p.x - 29, S.p.z + 16) > 5);
+    this.add('Day trip', 'peak', () => { const [x, z] = S.hike.post; return [x, 2.62 + 2.35, z]; }, () => !me.away && !S.evening.on && !book.finished('hike'));
+    this.add('Watch the sunrise', null, () => S.hike.look(), () => S.hike.on && S.hike.atTop && S.hike.rel < 0 && !S.hike.watch);
     this.add('Raise the sail', null, () => deck(-.22, 3.75, 1.02), () => B.aboard && B.out && B.phase !== 'in' && B.phase !== 'moored' && B.up < .02 && !me.auto);
     this.add('Lie on the net', null, () => deck(0, 2.35, 4.1), () => B.sailing && B.up >= .99 && B.lie < 0 && !book.has('net'));
   }

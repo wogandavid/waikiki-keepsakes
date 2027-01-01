@@ -31,6 +31,7 @@ import { Shop } from './shop.js';
 import { Cafe } from './cafe.js';
 import { Canoe } from './canoe.js';
 import { Evening, NIGHT } from './evening.js';
+import { Hike } from './hike.js';
 
 const Q = new URLSearchParams(location.search), TEST = Q.has('test'), $ = i => document.getElementById(i);
 const TIERS = {
@@ -63,7 +64,7 @@ async function boot() {
   S.scene = new THREE.Scene(); S.cam = new THREE.PerspectiveCamera(62, 1, .2, 60000); S.cam.layers.enable(1); S.cam.layers.enable(2); S.cam.rotation.order = 'YXZ';
   S.bg = background(S.sky, S.cam); S.scene.add(S.bg, S.ground.mesh);
   const L = S.light; L.castShadow = true; L.intensity = 1; S.scene.add(L, L.target); S.sound = new Sound(); S.sound.load(); await step('Unpacking the paintbox', .38); await library(r, T.tex);
-  await step('Building the Moana and the seafront', .42); S.world = await buildWorld(S, T); S.dog = new Dog(S, await loadDog()); S.hero = new Hero(S, await (await fetch('data/hero.json')).json()); S.play = new Play(S, P, C, inp, keys); await step('Planting the reef', .46); S.stand = new Stand(S); S.shop = new Shop(S); S.cafe = new Cafe(S); S.reef = new Reef(S, await loadTurtle()); S.cruise = new Cruise(S, S.play); S.canoe = new Canoe(S, S.play); S.react = new React(S); S.evening = new Evening(S); S.pal = new Pal(S, await (await fetch('data/pal.json')).json()); S.weather = new Weather(S); await document.fonts.load('600 66px Mali', 'Sail').catch(() => {}); S.marks = new Marks(S); S.play.join();
+  await step('Building the Moana and the seafront', .42); S.world = await buildWorld(S, T); S.dog = new Dog(S, await loadDog()); S.hero = new Hero(S, await (await fetch('data/hero.json')).json()); S.play = new Play(S, P, C, inp, keys); await step('Planting the reef', .46); S.stand = new Stand(S); S.shop = new Shop(S); S.cafe = new Cafe(S); S.reef = new Reef(S, await loadTurtle()); S.cruise = new Cruise(S, S.play); S.canoe = new Canoe(S, S.play); S.react = new React(S); S.evening = new Evening(S); S.pal = new Pal(S, await (await fetch('data/pal.json')).json()); S.weather = new Weather(S); S.hike = new Hike(S); await document.fonts.load('600 66px Mali', 'Sail').catch(() => {}); S.marks = new Marks(S); S.play.join();
   S.scene.add(spray(S.ground, tier === 'low' ? 1500 : 5000)); S.post = new Post(r, T); S.probe = new Probe(r, S.water); 
   resize(); addEventListener('resize', resize);
   setTime(true);
@@ -115,13 +116,13 @@ function resize() { const w = innerWidth, h = innerHeight, pr = Math.min(deviceP
 let frameN = 0, shadowAt = [1e9, 1e9, 0];
 function frame(dt, simMax = 4) {
   const { r, sky, water, sand, ground, cam, light, world } = S; frameN++; r.info.reset();
-  { const D = (S.evening.on ? NIGHT : S.play.book.d.target) - C.mins; sky.u.uCloudK.value = 1; if (!S.held && (!TEST || S.rush)) C.mins += Math.sign(D) * Math.min(Math.abs(D), dt * (S.rush ?? .55)); } setTime(); sky.u.uDrift.value = water.time.value * .00022; const st = Math.min(dt, .066), t = water.time.value;
+  { const D = (S.evening.on ? NIGHT : S.play.book.d.target) - C.mins; sky.u.uCloudK.value = 1; if (!S.held && !S.hike.on && (!TEST || S.rush)) C.mins += Math.sign(D) * Math.min(Math.abs(D), dt * (S.rush ?? .55)); } setTime(); sky.u.uDrift.value = water.time.value * .00022; const st = Math.min(dt, .066), t = water.time.value;
   if (inp.lx || inp.ly) S.play.look(inp.lx * st * 2.1, inp.ly * st * 1.3, S.play.photo ? .6 : 1); // held over, the view keeps turning
-  S.play.update(st, t); S.weather.update(st, t); cam.updateMatrixWorld(); water.recenter(P.x, S.site.shoreZ(P.x)); water.advance(st, simMax); S.probe.update(P.x, P.z);
+  S.play.update(st, t); S.weather.update(st, t); cam.updateMatrixWorld(); { const x = S.hike.on ? 29 : P.x; water.recenter(x, S.site.shoreZ(x)); } water.advance(st, simMax); S.probe.update(P.x, P.z);
   S.rip.update(water.time.value); sand.recenter(P.x, P.z); sand.update(Math.min(dt, .05), water, 2); if (S.simOnly) return;
   const e = sky.up;
   world.update(dt, water.time.value, S); shared.uFrameN.value = frameN % 4096; shared.uEnc.value = .3; shared.uPixA.value = 2 * Math.tan(cam.fov * Math.PI / 360) / h0; shared.uCsmOn.value = e > 1e-3 ? 1 : 0;
-  if (light.castShadow && e > 1e-3 && (Math.hypot(P.x - shadowAt[0], P.z - shadowAt[1]) > 4 || Math.abs(C.mins - shadowAt[2]) > .1 || tier !== 'low' || frameN % 2 == 0 || S.play.boat)) { shadowAt = [P.x, P.z, C.mins]; light.shadow.at.set(P.x, 4, P.z); cam.getWorldDirection(light.shadow.fwd).setY(0).normalize(); light.shadow.sun = sky.sun; light.target.position.set(P.x, 4, P.z); light.position.copy(light.target.position).addScaledVector(sky.sun, 260); light.target.updateMatrixWorld(); light.updateMatrixWorld(); r.shadowMap.needsUpdate = true; }
+  if (light.castShadow && e > 1e-3 && (Math.hypot(P.x - shadowAt[0], P.z - shadowAt[1]) > 4 || Math.abs(C.mins - shadowAt[2]) > .1 || tier !== 'low' || frameN % 2 == 0 || S.play.boat)) { shadowAt = [P.x, P.z, C.mins]; light.shadow.at.set(P.x, 4 + (light.shadow.lift || 0), P.z); cam.getWorldDirection(light.shadow.fwd).setY(0).normalize(); light.shadow.sun = sky.sun; light.target.position.set(P.x, 4 + (light.shadow.lift || 0), P.z); light.position.copy(light.target.position).addScaledVector(sky.sun, 260); light.target.updateMatrixWorld(); light.updateMatrixWorld(); r.shadowMap.needsUpdate = true; }
   const su = r.shadowMap.needsUpdate; r.shadowMap.needsUpdate = false; light.shadow.restore(); r.shadowMap.needsUpdate = su; ground.sync(cam, light, h0);
   const b = S.bg.u; b.uInv.value.copy(cam.projectionMatrixInverse); b.uCamW.value.copy(cam.matrixWorld); 
   r.setRenderTarget(S.post.hdr); r.setClearColor(0, 1); r.clear(); r.render(S.scene, cam); r.setRenderTarget(null); S.post.finish(water.time.value); S.play.after(); S.sound.update(S.probe.v, dt);
@@ -148,11 +149,12 @@ function wire() {
   const heard = () => { const s = S.sound, b = $('sound'), k = s.muted ? 'Sound off' : s.blocked ? 'Tap for sound' : 'Sound on'; if (b.textContent !== k) b.textContent = k; $('soundinfo').textContent = s.report; }; S.sound.changed = heard; setInterval(() => { if (!$('panel').hidden) heard(); }, 1000);
   const mute = () => { const s = S.sound; if (!s.muted && s.blocked) s.start(); else s.mute(); heard(); }; $('sound').addEventListener('click', mute); $('soundtest').addEventListener('click', () => { S.sound.test(); heard(); });
   const days = [15, 46, 74, 105, 135, 166, 196, 227, 258, 301, 319, 349], mo = $('month'); mo.value = String(days.reduce((b, d, i) => Math.abs(d - C.day) < Math.abs(days[b] - C.day) ? i : b, 0)); mo.addEventListener('change', () => { C.day = days[+mo.value]; store.set('day', C.day); });
-  const tm = $('time'); tm.addEventListener('input', () => { const m = C.mins = -tm.value; S.evening.set(m < -40); if (!S.evening.on) { book.d.target = m; book.save(); } G.goal(); }); const qu = $('quality'); qu.value = tier; qu.addEventListener('change', () => { store.set('quality', qu.value); location.reload(); });
-  $('gear').addEventListener('click', () => { const p = $('panel'); p.hidden = !p.hidden; tm.value = -C.mins; $('tonight').textContent = S.evening.on ? 'Skip to the next afternoon' : 'Skip to the evening'; $('gear').setAttribute('aria-expanded', !p.hidden); heard(); who.note(); });
+  const tm = $('time'); tm.addEventListener('input', () => { if (S.hike.on) return; const m = C.mins = -tm.value; S.evening.set(m < -40); if (!S.evening.on) { book.d.target = m; book.save(); } G.goal(); }); const qu = $('quality'); qu.value = tier; qu.addEventListener('change', () => { store.set('quality', qu.value); location.reload(); });
+  $('gear').addEventListener('click', () => { const p = $('panel'); p.hidden = !p.hidden; tm.value = -C.mins; tm.disabled = $('tonight').disabled = $('shower').disabled = S.hike.on; $('trip').textContent = S.hike.on ? 'Head back to the beach' : 'Hike up Diamond Head'; $('tonight').textContent = S.evening.on ? 'Skip to the next afternoon' : 'Skip to the evening'; $('gear').setAttribute('aria-expanded', !p.hidden); heard(); who.note(); });
   $('players').addEventListener('click', () => { $('panel').hidden = true; $('gear').setAttribute('aria-expanded', false); who.open(null, false); });
   $('go').addEventListener('click', () => { $('intro').classList.add('gone'); S.sound.start(); const start = () => { $('hud').hidden = false; document.body.classList.add('playing'); if (touch) document.body.classList.add('touch'); G.begin(); }; S.saves.ready.then(() => who.open(() => { if (book.all) start(); else hello.open(touch, start); }, true)); });
   $('tonight').addEventListener('click', () => { $('panel').hidden = true; $('gear').setAttribute('aria-expanded', false); S.evening.skip(); });
+  $('trip').addEventListener('click', () => { $('panel').hidden = true; $('gear').setAttribute('aria-expanded', false); S.hike.go(); });
   $('shower').addEventListener('click', () => { $('panel').hidden = true; $('gear').setAttribute('aria-expanded', false); S.weather.start(); });
   $('todo').addEventListener('click', () => { $('panel').hidden = true; $('gear').setAttribute('aria-expanded', false); hello.open(document.body.classList.contains('touch')); });
   $('slow').addEventListener('click', () => { store.set('quality', 'low'); location.reload(); });

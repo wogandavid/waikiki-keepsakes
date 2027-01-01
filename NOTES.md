@@ -44,3 +44,12 @@ Not tested: a real iPhone, and saving to a real Claude account.
 - He waits at the catamaran, the canoe or the cafe bench, whichever you're walking toward (`WAIT`), and only changes place out of sight or far off. "Ask David along" sets `with`, and then he follows, takes seat 3 in the canoe, sits at the cafe, dances, and lies down for the stars. He always comes on the sail.
 - `ph_pal` (a selfie with David) is an `extra`, so finished pages stay finished. Nothing about him is saved.
 - Check: `PART=a..f node tools/game/play.mjs pal 390 780 'm=140'`.
+
+## Diamond Head
+
+- `hike.js` is a day trip: the sunrise hike up Diamond Head. It stands at the crater's real position in the world (x 2080 to 2360), so the view from the top is the same city and beach. The trail is a compressed version of the real one; the 99 steps and the tunnel are nods to it, not a survey.
+- Nothing is built until the first trip, and it is hidden on the beach, so it costs nothing there. `WAY` is the trail: points with heights, with the tunnel (`T`) and the stairs (`S`) as single straight pieces. The hillside is cut to fit it.
+- While `S.hike.on`, `W.floor`, `W.blocked`, `site.bed` and `site.dist` answer for the crater when x > 1000. `play.away` is true, so beach signs, showers and the evening wait.
+- `hike.rel` is minutes after sunrise. It follows how far up the trail you are, stops just short, and `sunrise()` carries it over. The clock is worked out from it.
+- Ways in: the menu, the list, scrapbook page 9, and the sign by the Moana's steps. Dogs are not allowed on the real trail, so a ranger makes Moon an assistant ranger.
+- Test: `PART=a|b|c|d node tools/game/play.mjs hike 390 780 m=140`, and `hold` for players from before the page existed. `hview` looks at it from the air.
