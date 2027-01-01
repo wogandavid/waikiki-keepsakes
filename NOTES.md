@@ -32,6 +32,10 @@ Three.js r170 (vendored), WebGL2, plain ES modules, no build step.
 
 Not tested: a real iPhone, and saving to a real Claude account.
 
+## Running
+- The Run button (R) sets `inp.dash`; Shift, or pushing past the ring, runs while held. `RUN` in `play.js` is the speed, and she weaves round people and chairs. Inside the shop and cafe it's slower, and there's none on boats.
+- Check: `node tools/game/play.mjs run 390 780 'm=140'`. `scn_duck.mjs` is out of date and fails; use `swim`.
+
 ## David
 - `docs/js/pal.js`: a second character on the player's skeleton and poses (`Pal extends Hero`, look `PAL` in `folk.js`). Body: `tools/game/pal_bake.py` -> `docs/data/pal.json` (needs scipy, scikit-image, bpy).
 - He waits at the catamaran, the canoe or the cafe bench, whichever you're walking toward (`WAIT`), and only changes place out of sight or far off. "Ask David along" sets `with`, and then he follows, takes seat 3 in the canoe, sits at the cafe, dances, and lies down for the stars. He always comes on the sail.

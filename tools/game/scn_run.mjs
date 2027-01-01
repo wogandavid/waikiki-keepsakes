@@ -1,0 +1,8 @@
+// running: the button, speed, Moon and David keeping up, weaving through people. PART=a beach, b computer
+export default async({p,shot,ev})=>{
+ await ev(async()=>{const q=S.pal.p;S.p.x=q.x+1;S.p.z=q.z-1.2;S.dog.x=q.x+2;S.dog.z=q.z-2;S.dog.trail=[];await run(.5);S.pal.come();await run(1)});
+ const tap=async()=>{const q=await ev(()=>{const r=document.getElementById('runbtn').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]});await p.mouse.click(...q);return ev(()=>[inp.dash,document.getElementById('runbtn').className,document.querySelector('#stick b').textContent].join())};
+ const go=(s,z,n)=>ev(async([s,z])=>{const x0=S.p.x;let md=0,mp=0,vm=0,bump=0,far=0,ms=0;await run(s,()=>{const tz=S.site.shoreZ(S.p.x+6)-z,dz=tz-S.p.z;S.p.yaw=Math.atan2(-5,-dz);S.play.lookT=0;inp.x=0;inp.y=1;md=Math.max(md,Math.hypot(S.dog.x-S.p.x,S.dog.z-S.p.z));mp=Math.max(mp,S.pal.d);vm=Math.max(vm,S.hero.v);if(S.play.busy&&!far){bump++;far=1}if(!S.play.busy)far=0});return JSON.stringify({avg:+((S.p.x-x0)/s).toFixed(2),top:+vm.toFixed(2),moon:+md.toFixed(1),david:+mp.toFixed(1),bump,x:+S.p.x.toFixed(0)})},[s,z]);
+ console.log('walk',await go(5,7));console.log('tap',await tap());console.log('run',await go(3,7));await shot('run');console.log('run',await go(8,7));await shot('run2');console.log('crowd',await go(14,13));await shot('crowd');
+ await ev(async()=>{S.p.yaw+=1.2;await run(.3)});await shot('side');console.log('stop',await ev(async()=>{inp.y=0;await run(2.5);return JSON.stringify([S.hero.v,S.pal.d,Math.hypot(S.dog.x-S.p.x,S.dog.z-S.p.z)].map(v=>+v.toFixed(2)))}));console.log('tap',await tap());console.log('walk',await go(2,8));await ev(()=>{inp.y=0;S.hello.open?.()});await ev(()=>new Promise(r=>setTimeout(r,500)));await shot('help');
+}
