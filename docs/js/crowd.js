@@ -1,5 +1,6 @@
 // Everyone else on the beach: seven simple bodies, a table of poses solved once with the shared rig, drawn as instances.
 import { crewPoses } from './stroke.js';
+import { hulaPoses } from './hula.js';
 import { THREE } from './gpu.js';
 import { std } from './mat.js';
 import { shared } from './render.js';
@@ -26,7 +27,7 @@ export const POSES = {
   board: { hip: [0, -.76, 0], hipR: [.08, 0, 0], armL: { to: [.16, .16, .24], pole: [.8, -.2, -.5] }, armR: { to: [-.16, .16, .24], pole: [-.8, -.2, -.5] }, legL: [1.25, .62, 1.3], legR: [1.25, .62, 1.3] },
   paddle: { hip: [0, -.80, 0], hipR: [1.52, 0, 0], spine: [-.18, 0, 0], chest: [-.20, 0, 0], head: [-.7, 0, 0], armL: { to: [.36, -.05, .60], pole: [.8, .5, 0] }, armR: { to: [-.34, .02, .15], pole: [-.8, .5, 0] }, legL: [.02, .04, .1], legR: [.02, .04, .15], footL: [1.0, 0, 0], footR: [1.0, 0, 0] },
 };
-Object.assign(POSES, crewPoses());
+Object.assign(POSES, crewPoses(), hulaPoses());
 // startled, waving, laughing, unimpressed: the same gestures standing, on the sand, in a low chair and on a bench
 { const L = { stand: POSES.stand, sit: POSES.cross, chair: { ...POSES.chair, hipR: [-.22, 0, 0], head: undefined }, seat: POSES.seat }, G = {
   gasp: { spine: [-.10, 0, 0], chest: [-.16, 0, 0], head: [-.14, 0, 0], armL: [1.7, .85, 1.0], armR: [1.7, .85, 1.0] },

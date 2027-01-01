@@ -2,7 +2,7 @@
 import { THREE } from './gpu.js';
 const v = x => ({ value: x });
 // uniforms every material shares
-export const shared = { uRide: { value: new THREE.Vector4(0, 0, 0, 0) }, uRoom: { value: new THREE.Vector4(0, 0, 0, 1) }, uRoomK: { value: 0 }, uEnc: v(1), uFrameN: v(0), uCsm: v([new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()]), uCsmT: v(new THREE.Vector3()), uCsmD: v(1), uCsmOn: v(0), uLR: v(new THREE.Vector3()), uLU: v(new THREE.Vector3()), uNight: v(0), uT: v(0), uPixA: v(.001), uMirror: v(0), uGlow: v(1), uSeaY: v(-99), uDeep: v(0), uTopY: v(.12), uBoat: v(new THREE.Vector2(1e5, 1e5)), uPM: v(new THREE.Matrix4()) };
+export const shared = { uRide: { value: new THREE.Vector4(0, 0, 0, 0) }, uRoom: { value: new THREE.Vector4(0, 0, 0, 1) }, uRoomK: { value: 0 }, uFire: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uEnc: v(1), uFrameN: v(0), uCsm: v([new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()]), uCsmT: v(new THREE.Vector3()), uCsmD: v(1), uCsmOn: v(0), uLR: v(new THREE.Vector3()), uLU: v(new THREE.Vector3()), uNight: v(0), uT: v(0), uPixA: v(.001), uMirror: v(0), uGlow: v(1), uSeaY: v(-99), uDeep: v(0), uTopY: v(.12), uBoat: v(new THREE.Vector2(1e5, 1e5)), uPM: v(new THREE.Matrix4()) };
 // Scene colour is stored as c/(1+k*max(c)) so that multisample and temporal averaging happen in display-like space. Averaging raw HDR makes edges against the sun crawl.
 export const ENC = `uniform float uEnc; vec3 enc(vec3 c){ c=max(c,0.); return c/(1.+uEnc*max(c.r,max(c.g,c.b))); } vec3 dec(vec3 c){ return c/max(1.-uEnc*max(c.r,max(c.g,c.b)),.0006); }
 uniform float uFrameN,uMirror; float ign(vec2 p){ p+=5.588238*mod(uFrameN,64.); return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }

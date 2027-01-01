@@ -13,12 +13,12 @@ const mode=process.argv[2];const give=(q,f)=>q.evaluate(t=>{const d=new DataTran
 if(mode==='web'){
  const ios='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1';
  const c=await b.newContext({viewport:{width:390,height:780},acceptDownloads:true}),p=await go(c,A);
- await p.fill('#whoname','Aya');await click(p,'#whogo');await p.waitForTimeout(300);
+ await p.fill('#whoname','Kai');await click(p,'#whogo');await p.waitForTimeout(300);
  await p.reload();await p.waitForFunction("!document.getElementById('go').hidden",null,{timeout:120000});await p.evaluate(()=>document.getElementById('go').click());await p.waitForTimeout(600);
- ok('kept after reload',(await list(p))[0]?.includes('Aya'),JSON.stringify(await list(p)));
+ ok('kept after reload',(await list(p))[0]?.includes('Kai'),JSON.stringify(await list(p)));
  await click(p,'[data-k=edit]');await p.screenshot({path:'out/m_edit.png'});
- const [dl]=await Promise.all([p.waitForEvent('download'),click(p,'[data-k=copy]')]);const f='out/'+dl.suggestedFilename();await dl.saveAs(f);ok('file name',dl.suggestedFilename()==='waikiki-keepsakes-aya.json',dl.suggestedFilename());
- const o=JSON.parse(fs.readFileSync(f));o.player.d.done={duck:1,ph_moana:1};o.player.d.photos={ph_moana:jpg};o.player.d.snaps=[{k:'s1',img:jpg},{k:'s2',img:'x" onerror="window.pwn=1'},{k:'s3',img:'https://evil.example/x.png'}];o.player.d.finds={cowrie:3,'<img>':1};o.player.d.coins=42;o.player.name='Aya <b>';o.player.saved-=5000;fs.writeFileSync(f,JSON.stringify(o));
+ const [dl]=await Promise.all([p.waitForEvent('download'),click(p,'[data-k=copy]')]);const f='out/'+dl.suggestedFilename();await dl.saveAs(f);ok('file name',dl.suggestedFilename()==='waikiki-keepsakes-kai.json',dl.suggestedFilename());
+ const o=JSON.parse(fs.readFileSync(f));o.player.d.done={duck:1,ph_moana:1};o.player.d.photos={ph_moana:jpg};o.player.d.snaps=[{k:'s1',img:jpg},{k:'s2',img:'x" onerror="window.pwn=1'},{k:'s3',img:'https://evil.example/x.png'}];o.player.d.finds={cowrie:3,'<img>':1};o.player.d.coins=42;o.player.name='Kai <b>';o.player.saved-=5000;fs.writeFileSync(f,JSON.stringify(o));
  await c.close();
  // a different address: a new origin with nothing saved
  const c2=await b.newContext({viewport:{width:390,height:780},userAgent:ios,hasTouch:true,isMobile:true}),q=await go(c2,B);
@@ -34,7 +34,7 @@ if(mode==='web'){
  await rest(q,false);await click(q,'[data-k=play]');await q.waitForTimeout(400);await click(q,'#hellogo');await q.waitForTimeout(3000);ok('plays',await q.evaluate(()=>document.body.classList.contains('playing')));await q.screenshot({path:'out/m_play.png',timeout:60000});
  const mf=await (await fetch(url(A).replace(/\?.*/,'manifest.webmanifest'))).json();ok('manifest icons exist',mf.icons.every(i=>fs.existsSync(path.join(root,i.src))));
 }else{ // inside Claude: with a file saver, and for somebody with only the link, who gets none
- for(const kind of ['files','none']){const c=await b.newContext({viewport:{width:390,height:780},permissions:['clipboard-read','clipboard-write']});await c.addInitScript(k=>{window.claude={use:async n=>n==='downloads'&&k==='files'?{save:async r=>{window.saved=r;return{status:'saved'}}}:null}},kind);const p=await go(c,A);await p.fill('#whoname','Aya');await click(p,'#whogo');await p.waitForTimeout(200);await p.evaluate(()=>document.getElementById('players').click());await p.waitForTimeout(200);await click(p,'[data-k=edit]');await click(p,'[data-k=copy]');await p.waitForTimeout(500);const t=kind==='files'?await p.evaluate(()=>window.saved?.data):await p.evaluate(()=>navigator.clipboard.readText());let n;try{n=JSON.parse(t).player.name}catch{}ok('in Claude, '+kind,n==='Aya',await note(p));console.log(await note(p));
-  if(kind==='none'){const c2=await b.newContext({viewport:{width:390,height:780}}),q=await go(c2,B);await click(q,'[data-k=bring]');await q.fill('#whopaste',t);await click(q,'[data-k=read]');await q.waitForTimeout(200);ok('pasted at the new address',(await list(q))[0]?.includes('Aya'),await note(q));}await c.close();}
+ for(const kind of ['files','none']){const c=await b.newContext({viewport:{width:390,height:780},permissions:['clipboard-read','clipboard-write']});await c.addInitScript(k=>{window.claude={use:async n=>n==='downloads'&&k==='files'?{save:async r=>{window.saved=r;return{status:'saved'}}}:null}},kind);const p=await go(c,A);await p.fill('#whoname','Kai');await click(p,'#whogo');await p.waitForTimeout(200);await p.evaluate(()=>document.getElementById('players').click());await p.waitForTimeout(200);await click(p,'[data-k=edit]');await click(p,'[data-k=copy]');await p.waitForTimeout(500);const t=kind==='files'?await p.evaluate(()=>window.saved?.data):await p.evaluate(()=>navigator.clipboard.readText());let n;try{n=JSON.parse(t).player.name}catch{}ok('in Claude, '+kind,n==='Kai',await note(p));console.log(await note(p));
+  if(kind==='none'){const c2=await b.newContext({viewport:{width:390,height:780}}),q=await go(c2,B);await click(q,'[data-k=bring]');await q.fill('#whopaste',t);await click(q,'[data-k=read]');await q.waitForTimeout(200);ok('pasted at the new address',(await list(q))[0]?.includes('Kai'),await note(q));}await c.close();}
 }
 console.log(bad?bad+' FAILED':'all passed');await b.close();A.close();B.close();

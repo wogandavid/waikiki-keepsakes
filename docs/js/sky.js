@@ -21,6 +21,7 @@ void main(){ float az=vUv.x*2.*PI, el=vUv.y*vUv.y*PI*.5; vec4 C=vec4(.5,.5,0.,0.
 
 // palette rows: sun altitude in degrees, then colours
 const K = [
+  [-17, { zen: '#0c1538', mid: '#1b2a5e', hor: '#3a3f7c', sun: '#4a4a80', cl: '#3d4576', cs: '#1c2450', L: [.10, .12, .24], A: [.165, .20, .40], sea: '#12244f', shal: '#2b5480', foam: '#7f8cc0' }],
   [-9, { zen: '#141f4a', mid: '#2f3a7a', hor: '#6d5a95', sun: '#b0607c', cl: '#6f5c93', cs: '#2c2f63', L: [.20, .16, .30], A: [.215, .235, .43], sea: '#1b2f63', shal: '#3f6a92', foam: '#8f96c4' }],
   [-3.5, { zen: '#28407f', mid: '#6b62a6', hor: '#dd7f8e', sun: '#ff7c52', cl: '#ee8390', cs: '#5d4f8c', L: [.46, .30, .40], A: [.37, .35, .57], sea: '#284f86', shal: '#6396ad', foam: '#d2b3cf' }],
   [.6, { zen: '#35559f', mid: '#8a84bd', hor: '#f69c86', sun: '#ff9440', cl: '#ffab7e', cs: '#86699f', L: [1.10, .66, .42], A: [.44, .40, .61], sea: '#2c6496', shal: '#72b5b4', foam: '#ffe0cc' }],

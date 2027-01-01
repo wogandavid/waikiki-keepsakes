@@ -9,6 +9,7 @@ const LIST = [
   ['canoe', 'Paddle an outrigger', 'Join the crew of the red canoe and ride a wave home.', '<path d="M5 48q45 20 90 0-6 28-32 28H37Q11 76 5 48zM66 12L38 92"/>', 'The arrow at the top points to the red canoe on the sand.'],
   ['shrimp', 'Eat garlic shrimp', 'Barefoot Beach Cafe, toward Diamond Head.', '<path d="M28 36a27 27 0 1 1 16 42M44 78l-24 12M44 78l-22-8M30 32L12 14M36 28L32 6"/>', 'The arrow at the top points to the cafe, down the beach toward Diamond Head.'],
   ['sail', 'Take the sunset sail', 'Climb aboard the yellow catamaran. Moon can come too.', '<path d="M47 10v56H14zM56 24v42h28zM10 77h80q-8 16-24 16H34q-16 0-24-16z"/>', 'The arrow at the top points to the yellow catamaran.'],
+  ['evening', 'Stay for the evening', 'Torches, hula, stars and fireworks.', '<circle cx="34" cy="66" r="20"/><circle cx="52" cy="48" r="12"/><path d="M60 40L84 16M76 10l14 14"/>', 'The arrow at the top points to the banyan in the Moana’s courtyard.'],
 ];
 export class Welcome {
   constructor(S) { this.S = S; const el = this.el = $('hello'); el.addEventListener('click', e => { const b = e.target.closest('[data-go2]'); if (b) this.close(LIST.find(l => l[0] === b.dataset.go2)); else if (e.target.closest('#hellogo')) this.close(); }); }

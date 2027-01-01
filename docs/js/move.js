@@ -11,6 +11,6 @@ export function unpack(text) {
   let o; try { o = JSON.parse(text.trim()); } catch { throw new Error('That isn’t a complete player copy. Save or copy it again, then retry.'); }
   const p = o?.player; if (o?.game !== GAME || !p?.d || typeof p.d !== 'object' || Array.isArray(p.d)) throw new Error('That file isn’t a Waikīkī Keepsakes player.'); if (!(o.v <= 1)) throw new Error('That copy is from a newer version of the game. Reload this page and try again.');
   const d = upgrade({ done: map(p.d.done, count), finds: map(p.d.finds, count), keep: map(p.d.keep, count), goods: map(p.d.goods, count), had: map(p.d.had, count), photos: map(p.d.photos, img), snaps: (Array.isArray(p.d.snaps) ? p.d.snaps : []).filter(s => KEY.test(s?.k) && img(s.img)).slice(-24).map(s => ({ k: s.k, img: s.img })), target: num(p.d.target, 150, -180, 400), coins: num(p.d.coins, 20) });
-  for (const k of ['worn', 'way']) if (KEY.test(p.d[k] ?? '')) d[k] = p.d[k]; if (p.d.dived) d.dived = 1; const t = Date.now();
+  for (const k of ['worn', 'dress', 'specs', 'way']) if (KEY.test(p.d[k] ?? '')) d[k] = p.d[k]; if (p.d.dived) d.dived = 1; const t = Date.now();
   return { id: /^p[a-z0-9]{4,24}$/.test(p.id) ? p.id : null, name: String(p.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Player', saved: num(p.saved, t, 1, t), epoch: num(p.epoch, t, 1, t), d };
 }

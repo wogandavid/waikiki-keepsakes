@@ -7,7 +7,10 @@ Three.js r170 (vendored), WebGL2, plain ES modules, no build step.
 
 ## Where things are
 - `js/main.js` start-up and loop; `js/play.js` controls, camera, goals; `js/site.js` map positions
-- Activities: `finds.js` beachcombing, `reef.js` snorkeling, `cruise.js` catamaran, `shop.js` Hibiscus Mart, `canoe.js` outrigger, `cafe.js` garlic shrimp
+- Activities: `finds.js` beachcombing, `reef.js` snorkeling, `cruise.js` catamaran, `shop.js` Hibiscus Mart, `canoe.js` outrigger, `cafe.js` garlic shrimp, `evening.js` the evening (with `hula.js` poses, `stars.js` star pictures, `fireworks.js`)
+- Extras: `outfits.js` hats, sunglasses and dresses; `studio.js` photo frames, stickers and postcards; `weather.js` the passing shower and rainbow
+- Star picture names follow the Polynesian Voyaging Society's Hawaiian star lines: https://worldwidevoyage.hokulea.com/education-at-sea/polynesian-navigation/polynesian-non-instrument-wayfinding/hawaiian-star-lines/
+- A new field on a player must also be added to the list in `move.js`, or moving a player drops it
 - `js/book.js` scrapbook; `js/bag.js` bag; `js/saves.js` and `js/who.js` players and saving; `js/move.js` copies of a player
 
 ## Saving

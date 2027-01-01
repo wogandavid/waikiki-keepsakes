@@ -21,6 +21,7 @@ const LIGHTS = `
     #endif
     gAlb=a_; float up_=.90+.13*N_.y; vec3 c_=a_*(cShade*up_+uSunE*gLit);
     if(uRoomK>0.){ vec2 d_=vW.xz-uRoom.xy; d_=vec2(d_.x*uRoom.w-d_.y*uRoom.z,d_.x*uRoom.z+d_.y*uRoom.w); float in_=smoothstep(6.25,6.05,abs(d_.x))*smoothstep(.35,-1.4,d_.y)*smoothstep(-8.8,-8.6,d_.y)*step(2.80,vW.y)*step(vW.y,6.25); c_=mix(c_,a_*(vec3(1.02,.93,.80)*(.72+.26*smoothstep(-.1,.0,dot(N_,normalize(vec3(.25,1.,.3))))+.0)+uSunE*gLit*.25),in_*uRoomK); }
+    for(int i=0;i<2;i++)if(uFire[i].w>.01){ vec3 f_=uFire[i].xyz-vW; float d_=length(f_), q_=dot(N_,f_/d_); c_+=a_*vec3(1.,.60,.28)*uFire[i].w*(smoothstep(13.,2.,d_)*.55+smoothstep(6.,4.6,d_)*.18)*(.30+.45*smoothstep(-.25,-.05,q_)+.35*smoothstep(.35,.45,q_)); } // firelight
     #ifdef RIM
     float r_=1.-max(dot(N_,V_),0.); float b_=smoothstep(.1,.9,dot(-V_,normalize(uSun))*.5+.5); c_+=(uSunE*.55*b_+cShade*.18)*smoothstep(.62,.72,r_*(.75+.35*b_))*(a_*.6+.25)*mix(.35,1.,gSh);
     #endif
@@ -73,7 +74,7 @@ export function air(m, extra) {
       varying vec2 vSu;
       #endif
       #endif
-      float gSh=1.,gLit=0.; vec3 gN_=vec3(0,1,0),gAlb=vec3(0); uniform vec4 uRoom; uniform float uRoomK; uniform float uGlow,uSeaY; uniform mat4 uPM; ` + SKY_GLSL + SEA_GLSL + PAINT + lib.glsl).replace('#include <color_fragment>', '#include <color_fragment>' + SCAN_F).replace('#include <lights_fragment_begin>', LIGHTS).replace('#include <lights_fragment_maps>','').replace('#include <lights_fragment_end>','').replace('#include <aomap_fragment>','')
+      float gSh=1.,gLit=0.; vec3 gN_=vec3(0,1,0),gAlb=vec3(0); uniform vec4 uRoom,uFire[2]; uniform float uRoomK; uniform float uGlow,uSeaY; uniform mat4 uPM; ` + SKY_GLSL + SEA_GLSL + PAINT + lib.glsl).replace('#include <color_fragment>', '#include <color_fragment>' + SCAN_F).replace('#include <lights_fragment_begin>', LIGHTS).replace('#include <lights_fragment_maps>','').replace('#include <lights_fragment_end>','').replace('#include <aomap_fragment>','')
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>
       #ifdef SEA // the part of a swimmer below the surface shows through it, tinted by the water in between
       gl_FragDepth=gl_FragCoord.z; { float wl=abs(vW.y-uSeaY-.006*sin(vW.x*31.+uT*3.)*sin(vW.z*27.-uT*2.)); if(vW.y<uSeaY&&cameraPosition.y>uSeaY){ vec3 r_=vW-cameraPosition; float L_=length(r_),k_=(uSeaY-cameraPosition.y)/r_.y,w_=L_*(1.-k_); vec3 wc_=mix(cShal,cSea,smoothstep(.4,2.6,w_)); gl_FragColor.rgb=mix(gl_FragColor.rgb*vec3(.86,1.,1.),wc_,1.-exp(-(.16+w_*.62))); gl_FragColor.rgb*=1.+.05*sin(vW.x*17.+vW.z*9.+uT*2.6); float t_=k_-.09/L_+(1.-k_)*.05; vec4 c_=uPM*viewMatrix*vec4(cameraPosition+r_*t_,1.); gl_FragDepth=c_.z/c_.w*.5+.5; } gl_FragColor.rgb=mix(gl_FragColor.rgb,cFoam,smoothstep(.016,.011,wl)*.8); }

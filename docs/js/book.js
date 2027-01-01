@@ -7,7 +7,8 @@ export const PAGES = [
     { id: 'finds', finds: true, text: 'Six kinds of treasure', hint: 'Walk the sand. When Moon runs ahead and sits down, there’s something in the sand.' },
     { id: 'ph_dog', photo: true, text: 'Moon beside a find', hint: 'When Moon sits by a find, take the photo before you pick it up.' },
     { id: 'ph_feet', photo: true, text: 'Your own footprints', hint: 'Walk along the sand, then look back at your trail.' },
-    { id: 'ph_write', photo: true, text: 'Something written in the sand', hint: 'Stand on the sand and tap Write.' } ] },
+    { id: 'ph_write', photo: true, text: 'Something written in the sand', hint: 'Stand on the sand and tap Write.' },
+    { id: 'ph_bow', photo: true, extra: true, text: 'A rainbow after the rain', hint: 'Showers pass through in the daytime. When the rain stops, look toward Diamond Head.' } ] },
   { id: 'swim', title: 'A swim', sub: 'The water is warm and nobody is in a hurry.', keep: 'float', keepHint: 'Something will drift up to you once this page is full.', tasks: [
     { id: 'duck', text: 'Duck under a wave', hint: 'Swim out past where you can stand. As a wave lifts you, duck under it.' },
     { id: 'drift', text: 'Float on your back for a while', hint: 'In deep water, tap Float and lie still.' },
@@ -40,6 +41,12 @@ export const PAGES = [
     { id: 'ph_plate', photo: true, text: 'The plate, before it’s gone', short: 'Photograph the plate', hint: 'Sit down first, then open the camera.' },
     { id: 'plain', text: 'A plain piece for Moon', hint: 'Garlic is bad for dogs, so the cook grills one plain.' },
     { id: 'eat', text: 'Eat every last shrimp', hint: 'With that view, take your time.' } ] },
+  { id: 'evening', title: 'Evening at the Moana', short: 'Evening', place: 'evening', sub: 'When the sun is down, the band sets up under the banyan.', keep: 'ukulele', keepHint: 'Say mahalo to the band once this page is full.', tasks: [
+    { id: 'torches', text: 'Light the torches', hint: 'Go up to the banyan in the Moana’s courtyard, tap “Stay for the evening”, then light all four.' },
+    { id: 'hula', text: 'Dance a hula with the band', short: 'Join the hula', hint: 'Join in at the front of the mat, and tap the side the dancers call.' },
+    { id: 'ph_hula', photo: true, text: 'The dancers by torchlight', short: 'Photograph the dancers', hint: 'Fit all three in one photo.' },
+    { id: 'stars', text: 'Find two star pictures', short: 'Look at the stars', hint: 'Lie back on the sand beside Moon and look around. The sky changes with the month.' },
+    { id: 'ph_fire', photo: true, text: 'Fireworks over the water', short: 'Photograph the fireworks', hint: 'Wait on the sand after dark, and take it while one is open.' } ] },
 ];
 const ICON = {
   turtle: '<path d="M34 62q-4-30 28-34 34 2 36 34-14 14-34 14-18 0-30-14z"/><path d="M98 60q8-14 18-10 8 6 0 14-8 6-18 2M44 70q-16 8-22 22 16 2 32-16M84 74q8 14 22 16 0-12-12-22M50 34l10 14 18-2 6-14M60 48l-6 16 10 12 16-4 4-16-6-10"/><circle cx="111" cy="57" r="1.6" fill="currentColor"/>',
@@ -66,9 +73,9 @@ export class Book {
   keepsake(k) { this.d.keep[k] = 1; this.sun(4); this.save(); this.fresh = true; const p = PAGES.find(p => p.keep === k); this.S.toast(`${p.short ?? p.title}: page finished`, 'page'); if (this.all) setTimeout(() => this.S.allDone?.(), 4200); }
   complete(id, img) { if (img) this.d.photos[id] = img; if (this.has(id)) { this.save(); return false; } this.d.done[id] = 1; this.sun(7); this.save(); this.fresh = true; const p = this.owner(id), t = p.tasks.find(t => t.id === id), M = this.must(p.id), n = M.filter(t => this.has(t.id)).length; this.S.toast(`${t.text}`, 'task', t.extra ? `${p.short ?? p.title}, an extra` : `${p.short ?? p.title}, ${n} of ${M.length}`); this.S.sound.notes([[0, 0], [4, .11], [7, .22], [12, .36]]); return true; }
   sun(m) { this.d.target = Math.max(Math.min(this.d.target, 14), this.d.target - m); }
-  snap(img) { this.d.snaps.push({ k: 's' + Date.now().toString(36), img }); if (this.d.snaps.length > 24) this.d.snaps.shift(); this.save(); this.fresh = true; }
+  snap(img, kind = '') { this.d.snaps.push({ k: 's' + Date.now().toString(36) + kind, img }); if (this.d.snaps.length > 24) this.d.snaps.shift(); this.save(); this.fresh = true; }
   // ---- pages on screen
-  build() { const el = $('book'); $('tabs').innerHTML = [...PAGES.map((p, i) => `<button role="tab" data-i="${i}" aria-label="${p.title}">${i + 1}</button>`), `<button role="tab" data-i="${PAGES.length}" aria-label="Snapshots">Snaps</button>`].join(''); el.addEventListener('click', e => { const b = e.target.closest('[data-i]'), n = e.target.closest('[data-go]'); if (b) this.show(+b.dataset.i); else if (n) this.show(this.at + +n.dataset.go); else if (e.target.closest('[data-way]')) { this.d.way = e.target.closest('[data-way]').dataset.way; this.save(); this.close(); this.S.play.goal(); } else if (e.target.closest('#shut')) this.close(); else if (e.target.closest('#tosunset')) { this.close(); this.S.goSunset(); } const im = e.target.closest('.pol img'); if (im) { $('big').querySelector('img').src = im.src; $('big').hidden = false; } }); $('big').addEventListener('click', () => { $('big').hidden = true; }); }
+  build() { const el = $('book'); $('tabs').innerHTML = [...PAGES.map((p, i) => `<button role="tab" data-i="${i}" aria-label="${p.title}">${i + 1}</button>`), `<button role="tab" data-i="${PAGES.length}" aria-label="Snapshots">Snaps</button>`].join(''); el.addEventListener('click', e => { const b = e.target.closest('[data-i]'), n = e.target.closest('[data-go]'); if (b) this.show(+b.dataset.i); else if (n) this.show(this.at + +n.dataset.go); else if (e.target.closest('[data-way]')) { this.d.way = e.target.closest('[data-way]').dataset.way; this.save(); this.close(); this.S.play.goal(); } else if (e.target.closest('#shut')) this.close(); else if (e.target.closest('#tosunset')) { this.close(); this.S.goSunset(); } const im = e.target.closest('.pol img'); if (im) { $('big').querySelector('img').src = im.src; $('bigdeco').hidden = im.closest('.deco') != null; $('big').hidden = false; } }); $('big').addEventListener('click', e => { if (e.target.closest('#bigdeco')) this.S.studio.open($('big').querySelector('img').src); else if (e.target.tagName !== 'IMG') $('big').hidden = true; }); }
   open(i) { if (i == null) i = this.at; this.fresh = false; $('book').hidden = false; this.S.sound.burst?.('page'); this.show(i); $('shut').focus({ preventScroll: true }); this.S.onBook?.(true); }
   close() { $('book').hidden = true; $('big').hidden = true; this.S.onBook?.(false); }
   get isOpen() { return !$('book').hidden; }
@@ -82,5 +89,5 @@ export class Book {
       (acts.length ? `<ul class="acts">${acts.map(t => `<li class="${this.has(t.id) ? 'ok' : ''}"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11"/>${this.has(t.id) ? '<path d="M8 14l5 5 8-10"/>' : ''}</svg><div><b>${t.text}</b>${this.has(t.id) ? '' : `<span>${t.hint}</span>`}</div></li>`).join('')}</ul>` : '') +
       `<ul class="pols">${ph.map(pol).join('')}</ul><div class="keep ${kd ? 'got' : ''}"><img src="img/${p.keep}.png" alt=""><div>${kd ? `<b>${KINDS[p.keep].name}</b><span>${KINDS[p.keep].note}</span>` : `<b>Keepsake</b><span>${p.keepHint}</span>`}</div></div>`;
   }
-  snaps() { const s = this.d.snaps; return `<h2>Snapshots</h2><p class="sub">${s.length ? 'Your last 24 photos. Touch and hold one to save it to your phone.' : 'Any photo you take that isn’t for a page lands here.'}</p><ul class="pols wide">${s.slice().reverse().map((u, k) => `<li class="pol has r${k % 4}"><img src="${u.img}" alt="Snapshot ${s.length - k}"></li>`).join('')}</ul>`; }
+  snaps() { const s = this.d.snaps; return `<h2>Snapshots</h2><p class="sub">${s.length ? 'Your last 24 photos. Tap one to add a frame, stickers or a few words.' : 'Any photo you take that isn’t for a page lands here.'}</p><ul class="pols wide">${s.slice().reverse().map((u, k) => `<li class="pol has r${k % 4}${u.k.endsWith('_d') ? ' deco' : ''}"><img src="${u.img}" alt="Snapshot ${s.length - k}"></li>`).join('')}</ul>`; }
 }
